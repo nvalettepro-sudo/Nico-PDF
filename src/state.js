@@ -40,8 +40,9 @@ export function emit(evenement, donnees) {
 }
 
 // ---------- Historique (annuler / rétablir) ----------
-// On garde les 10 derniers états complets du fichier.
-const MAX_HISTORIQUE = 10;
+// On garde les 10 derniers états complets du fichier (5 sur iPhone / iPad).
+// Sur iPhone / iPad (mémoire limitée), on garde moins d'états.
+const MAX_HISTORIQUE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 5 : 10;
 const pileAnnuler = [];
 const pileRetablir = [];
 
