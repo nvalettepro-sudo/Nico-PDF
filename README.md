@@ -2,10 +2,10 @@
 
 **Le site est ici : <https://nvalettepro-sudo.github.io/Nico-PDF/>**
 
-Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur (Chrome ou Edge).
+Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur : Chrome ou Edge sur ordinateur, Safari sur iPhone et iPad.
 Usage personnel. **Les PDF ne quittent jamais l'ordinateur** : aucun serveur, aucun suivi.
 
-**Version actuelle : 1.5.0** — le détail (liste des fonctions, historique des 4 dernières versions)
+**Version actuelle : 1.6.0** — le détail (liste des fonctions, historique des 4 dernières versions)
 est dans l'application : bouton **ⓘ À propos**, en haut à droite.
 Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE.md`).
 
@@ -28,6 +28,26 @@ Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE
 | Annuler / rétablir (10 étapes) | Ctrl+Z / Ctrl+Y |
 | Enregistrer (modifiable) / Enregistrer sous | Ctrl+S / Ctrl+Maj+S |
 | Enregistrer en version définitive (ancien texte retiré, retouches figées) | Bouton à droite d'« Enregistrer sous » |
+| iPhone / iPad : interface tactile, gestes, enregistrement par « Partager », hors connexion | Automatique (voir ci-dessous) |
+
+## Sur iPhone et iPad
+
+L'interface s'adapte toute seule à l'écran :
+
+| Appareil | Interface |
+| --- | --- |
+| **iPhone** (ou iPad en écran partagé étroit) | Barre en bas : **Pages · Chercher · Outils · Enregistrer** ; menu **⋯** en haut à droite ; panneaux en feuilles glissantes (tirer la poignée vers le haut pour agrandir, vers le bas pour fermer) |
+| **iPad** | Disposition de l'ordinateur, allégée : les commandes moins fréquentes (zoom, affichage, thème, version définitive…) sont dans le menu **⋯** |
+| **Ordinateur** | Inchangé |
+
+**Gestes** : pincer pour zoomer · double toucher pour agrandir / revenir à la largeur · balayer à gauche / droite en mode
+« page simple » · appui long pour sélectionner du texte · sur iPhone, un toucher sur la page masque / affiche les barres.
+
+**Enregistrer** : iOS ne permet pas de remplacer le fichier d'origine. « Enregistrer » ouvre la feuille **Partager** :
+choisir **« Enregistrer dans Fichiers »**.
+
+**Installer l'application** (recommandé) : dans Safari, **Partager → « Sur l'écran d'accueil »**. Nico PDF s'ouvre alors
+en plein écran, **fonctionne hors connexion**, et Safari ne supprime plus ses réglages au bout de 7 jours sans visite.
 
 ## Retoucher du texte : mode d'emploi
 
@@ -53,6 +73,9 @@ Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE
 - **Enregistrer sur le fichier d'origine** : Chrome et Edge uniquement ; ailleurs, le fichier est téléchargé.
 - **Surlignage** : il faut un texte sélectionnable ; sur un scan ou un plan dont le texte est dessiné en traits, utiliser le type **Zone**.
 - **Corbeille** : elle dure le temps de la session (vidée à l'ouverture d'un autre document).
+- **iPhone / iPad** : pas de remplacement du fichier d'origine (enregistrement par « Partager ») ; impossible d'envoyer un PDF
+  à Nico PDF depuis une autre app (« Ouvrir dans… ») : l'ouvrir depuis Nico PDF. Organiser les pages par glisser-déposer et
+  la retouche au doigt seront affinés en version suivante (Apple Pencil compris).
 - **Hors périmètre** : formulaires, caviardage certifié, comparaison de versions.
 
 Toutes les limites sont aussi rappelées dans l'application (bouton **ⓘ À propos**).
@@ -62,7 +85,9 @@ Toutes les limites sont aussi rappelées dans l'application (bouton **ⓘ À pro
 | Version | Contenu | État |
 | --- | --- | --- |
 | 1.x | Lecteur, organisation des pages, retouche du texte, police d'origine, version définitive, surlignage, commentaires, palette « Modifs » | ✅ disponible |
-| 2 | Signature, diviser un PDF, compresser, modifier les images, export JPG | Plan validé, à démarrer |
+| 1.6 | iPhone et iPad : interface tactile, gestes, partage, hors connexion | ✅ disponible |
+| 1.7 | Organiser les pages et retoucher au doigt et à l'Apple Pencil | Prévu |
+| 2 | Signature (Apple Pencil avec pression), diviser un PDF, compresser, modifier les images, export JPG | Plan validé, à démarrer |
 | 3 | PDF protégés, impression avancée, fusion, OCR, PDF aplati | À venir |
 
 ## Installer (une seule fois)
@@ -113,7 +138,8 @@ Une fois la page chargée, l'application fonctionne sans Internet tant que l'ong
   - [`tests/checklist-v1.md`](tests/checklist-v1.md) : lecteur, pages, retouche ;
   - [`tests/checklist-v1.2.md`](tests/checklist-v1.2.md) : retouches modifiables, version définitive ;
   - [`tests/checklist-v1.3.md`](tests/checklist-v1.3.md) : police d'origine.
-  - [`tests/checklist-surlignage.md`](tests/checklist-surlignage.md) : surlignage, commentaires, palette « Modifs ».
+  - [`tests/checklist-surlignage.md`](tests/checklist-surlignage.md) : surlignage, commentaires, palette « Modifs » ;
+  - [`tests/checklist-v1.6-iphone-ipad.md`](tests/checklist-v1.6-iphone-ipad.md) : iPhone et iPad.
 - Pour recréer les fichiers de test : `npm run creer-fixtures` (nécessite Playwright pour le scan).
 
 ## Organisation du code
@@ -137,9 +163,15 @@ src/pdf/effacer-texte.js effacement réel de l'ancien texte (version définitive
 src/pdf/definitif.js     création et vérification de la version définitive
 src/pdf/police-origine.js réutilisation de la police d'origine du PDF
 src/pdf/save.js          fichiers : ouvrir, enregistrer, télécharger
+src/pdf/gestes.js        gestes tactiles (pincer, double toucher, balayer)
+src/ui/disposition.js    choix de l'interface : iPhone (compacte), iPad (tablette), ordinateur (bureau)
+src/ui/interface-tactile.js barre du bas, menus « Outils » et « ⋯ », feuilles glissantes
+src/styles/tactile.css   apparence sur iPhone et iPad
+public/manifest.webmanifest, public/icones/   application installable (écran d'accueil)
 src/ui/                  barre d'outils, panneaux, boîtes de dialogue, thème…
 src/styles/              apparence
-scripts/                 copie des ressources PDF.js, vérification de la version, création des PDF de test
+scripts/                 copie des ressources PDF.js, vérification de la version, PDF de test, icônes,
+                         modèle du service worker (copie locale de l'application pour le hors connexion)
 ```
 
 Principe : **PDF.js affiche** le document ; chaque modification est faite par **pdf-lib** sur une copie

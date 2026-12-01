@@ -84,13 +84,32 @@ export const FONCTIONS = [
       'Enregistrer (modifiable) : sur le fichier d\'origine (Chrome, Edge) ou téléchargement ; les retouches restent modifiables',
       'Enregistrer sous',
       'Enregistrer en version définitive : retouches figées et ancien texte réellement retiré (texte toujours sélectionnable)',
-      'Annuler / rétablir les 10 dernières modifications (Ctrl+Z, Ctrl+Y)',
+      'Annuler / rétablir les 10 dernières modifications (Ctrl+Z, Ctrl+Y) ; 5 sur iPhone / iPad',
+    ],
+  },
+  {
+    theme: 'iPhone et iPad',
+    elements: [
+      'Interface adaptée automatiquement : iPhone (barre en bas, feuilles glissantes), iPad (barre allégée, menu « ⋯ »), ordinateur inchangé',
+      'Gestes : pincer pour zoomer, double toucher, balayer en mode page simple, toucher pour la lecture plein écran (iPhone)',
+      'Enregistrer via « Partager → Enregistrer dans Fichiers »',
+      'Installable sur l\'écran d\'accueil, fonctionne hors connexion',
     ],
   },
 ];
 
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
+  {
+    version: '1.6.0',
+    date: '2026-12-01',
+    modifications: [
+      'iPhone et iPad : interface adaptée automatiquement (barre d\'actions en bas, feuilles glissantes, menus « Outils » et « ⋯ », cibles de 44 points)',
+      'Gestes tactiles : pincer pour zoomer, double toucher, balayage de page, lecture plein écran',
+      'Enregistrement via la feuille « Partager » d\'iOS ; application installable sur l\'écran d\'accueil et utilisable hors connexion',
+      'Mémoire adaptée aux appareils mobiles ; pages de formats mixtes recentrées à l\'écran',
+    ],
+  },
   {
     version: '1.5.0',
     date: '2026-11-27',
@@ -116,15 +135,6 @@ export const HISTORIQUE = [
       'Retouche : le nouveau texte est écrit avec la police d\'origine du PDF (même dessin des lettres), proposée par défaut',
       'Contrôle des lettres disponibles dans la police intégrée, avec message si une lettre manque',
       'Police proche mieux choisie, d\'après le vrai nom de la police lu dans le fichier',
-    ],
-  },
-  {
-    version: '1.2.0',
-    date: '2026-11-26',
-    modifications: [
-      'Enregistrement modifiable : les retouches sont mémorisées dans le fichier et peuvent être reprises plus tard (corriger, déplacer, supprimer)',
-      'Nouveau bouton « Enregistrer en version définitive » : retouches figées, ancien texte réellement retiré, avec vérification automatique',
-      'Téléchargement : le nom du fichier est conservé même s\'il contient des accents (accents retirés)',
     ],
   },
 ];

@@ -1,0 +1,58 @@
+# Checklist de tests manuels — Version 1.6.0 (iPhone et iPad)
+
+À dérouler sur **ton iPhone** et **ton iPad (10e génération)**, dans **Safari**, à l'adresse
+<https://nvalettepro-sudo.github.io/Nico-PDF/>. Mettre un PDF de test dans l'app **Fichiers**
+(par exemple `tests/fixtures/signets.pdf`, ou un de tes PDF).
+
+## 1. Installation sur l'écran d'accueil
+
+- [ ] Safari → **Partager** → **Sur l'écran d'accueil** → **Ajouter** : l'icône orange « PDF » apparaît.
+- [ ] Ouvrir Nico PDF depuis l'icône : plein écran, sans la barre d'adresse de Safari.
+- [ ] Rien n'est caché par l'encoche / la Dynamic Island ni par la barre d'accueil en bas.
+- [ ] Mode avion activé, rouvrir Nico PDF : l'application se lance et ouvre un PDF depuis Fichiers (**hors connexion**).
+
+## 2. iPhone — interface
+
+- [ ] Barre du haut : ouvrir, annuler, rétablir, numéro de page, **⋯**. Barre du bas : **Pages · Chercher · Outils · Enregistrer**.
+- [ ] Bouton ouvrir → l'app **Fichiers** s'ouvre (iCloud, Sur l'iPhone…) → le PDF s'affiche, à la largeur de l'écran.
+- [ ] **Pages** : feuille avec Miniatures / Signets / Modifs ; tirer la poignée vers le haut = plein écran, vers le bas = fermer.
+- [ ] Toucher une miniature ou un signet : la page s'affiche et la feuille se ferme.
+- [ ] **Outils** : choisir Surligner, Retouche, Capture, Organiser ; Zoom largeur / page entière.
+- [ ] **⋯** : Ouvrir, Enregistrer sous, Version définitive, modes d'affichage, thème, inversion, À propos.
+- [ ] **Chercher** : barre en haut, le clavier n'agrandit pas la page (pas de zoom automatique de Safari).
+- [ ] Un toucher sur la page masque les barres (lecture plein écran) ; un autre toucher les fait revenir.
+
+## 3. Gestes (iPhone et iPad)
+
+- [ ] **Pincer** : la page s'agrandit en suivant les doigts, puis redevient nette ; l'interface, elle, ne zoome pas.
+- [ ] **Double toucher** : agrandit à l'endroit touché ; un second double toucher revient à la largeur.
+- [ ] **⋯ → Page simple**, puis **balayer** à gauche / à droite : page suivante / précédente.
+- [ ] Balayer depuis le bord gauche de l'écran fait toujours « retour » dans Safari (geste réservé, normal).
+- [ ] **Appui long** sur un mot : sélection d'iOS (loupe, poignées) ; après la sélection, la mini-barre de surlignage apparaît.
+
+## 4. Retouche et surlignage au doigt (iPhone)
+
+- [ ] **Outils → Retouche** : la feuille de retouche apparaît en bas ; toucher un mot → le formulaire s'ouvre.
+- [ ] Le clavier s'ouvre : la feuille remonte **au-dessus du clavier**, le champ reste visible.
+- [ ] **Appliquer** : la correction est faite ; tirer la poignée vers le bas réduit la feuille.
+- [ ] **Outils → Surligner** : surligner un passage au doigt.
+
+## 5. Enregistrer (iPhone et iPad)
+
+- [ ] **Enregistrer** : la feuille **Partager** d'iOS s'ouvre avec le PDF → **Enregistrer dans Fichiers** → le fichier y est.
+- [ ] Message : le fichier d'origine n'est pas remplacé (normal sur iOS).
+- [ ] **⋯ → Version définitive** sur un document retouché : si une fenêtre « Fichier prêt » apparaît, toucher
+      **Enregistrer / Partager** (Safari demande un nouveau toucher après un long calcul).
+
+## 6. iPad
+
+- [ ] Portrait et paysage : barre du haut allégée, tout est visible (pas de bouton coupé), panneau des miniatures à gauche.
+- [ ] **⋯** : fenêtre centrée en bas avec Fichier, Zoom, Affichage, Apparence, Aide.
+- [ ] Écran partagé avec une autre app (Split View), Nico PDF en petite fenêtre : l'interface passe en mode iPhone.
+- [ ] Apple Pencil : toucher, sélectionner du texte, choisir des boutons fonctionnent comme le doigt.
+- [ ] Clavier externe (si disponible) : ⌘O, ⌘F, ⌘Z fonctionnent.
+
+## 7. Mémoire
+
+- [ ] Ouvrir un gros PDF (plan, 50 pages ou plus) et le parcourir rapidement : pas de rechargement brutal de la page.
+- [ ] Si Safari recharge la page (« Un problème est survenu… ») : noter le fichier (taille, nombre de pages) et me le signaler.
