@@ -90,8 +90,76 @@ export async function enregistrerSous(octets, nomSuggere) {
       throw erreur;
     }
   }
+  if (partageDisponible()) {
+    const partage = await partager(octets, nomSuggere);
+    return partage ? { poignee: null, nom: nomSuggere, partage: true } : null;
+  }
   telecharger(octets, nomSuggere);
   return { poignee: null, nom: nomSuggere };
+}
+
+// ---------- Partage (iPhone, iPad) ----------
+// Sans accès direct aux fichiers, on passe par la feuille « Partager » d'iOS,
+// qui propose « Enregistrer dans Fichiers », AirDrop, Mail…
+
+/** Le partage de fichiers est-il possible (appareil tactile avec la feuille Partager) ? */
+export function partageDisponible() {
+  try {
+    return matchMedia('(pointer: coarse)').matches && typeof navigator.canShare === 'function'
+      && navigator.canShare({ files: [new File([new Uint8Array(1)], 'test.pdf', { type: 'application/pdf' })] });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Ouvre la feuille « Partager » avec le fichier. Renvoie true si l'utilisateur a choisi une action.
+ * Si le navigateur refuse (le geste de l'utilisateur est trop ancien, après un long calcul),
+ * une petite fenêtre propose un bouton pour relancer le partage.
+ */
+export async function partager(octets, nom, type = 'application/pdf') {
+  const fichier = new File([octets], nom, { type });
+  try {
+    await navigator.share({ files: [fichier], title: nom });
+    return true;
+  } catch (erreur) {
+    if (estAnnulation(erreur)) return false;
+    if (erreur?.name !== 'NotAllowedError') throw erreur;
+    return proposerPartage(fichier);
+  }
+}
+
+/** Fenêtre « Fichier prêt » : le bouton relance le partage depuis un nouveau toucher. */
+function proposerPartage(fichier) {
+  return new Promise((resolve) => {
+    const dialogue = document.createElement('dialog');
+    dialogue.className = 'dialogue';
+    dialogue.innerHTML = `
+      <form method="dialog">
+        <header><h2>Fichier prêt</h2></header>
+        <div class="corps"><p></p></div>
+        <footer>
+          <button type="button" class="btn" data-choix="annuler">Annuler</button>
+          <button type="button" class="btn principal" data-choix="partager">Enregistrer / Partager</button>
+        </footer>
+      </form>`;
+    dialogue.querySelector('p').textContent = `« ${fichier.name} » est prêt. Touchez « Enregistrer / Partager », puis « Enregistrer dans Fichiers ».`;
+    let resultat = false;
+    dialogue.querySelector('[data-choix="annuler"]').addEventListener('click', () => dialogue.close());
+    dialogue.querySelector('[data-choix="partager"]').addEventListener('click', () => {
+      // Appel direct dans le toucher : condition imposée par Safari
+      navigator.share({ files: [fichier], title: fichier.name })
+        .then(() => { resultat = true; })
+        .catch(() => {})
+        .finally(() => dialogue.close());
+    });
+    dialogue.addEventListener('close', () => {
+      dialogue.remove();
+      resolve(resultat);
+    });
+    document.body.append(dialogue);
+    dialogue.showModal();
+  });
 }
 
 /** Télécharge un fichier (repli universel). */

@@ -167,6 +167,9 @@ export async function enregistrerSous() {
       etat.nomFichier = resultat.nom;
       document.title = `${resultat.nom} — Nico PDF`;
       notifier(`Enregistré : ${resultat.nom}`, 'succes');
+    } else if (resultat.partage) {
+      notifier(`« ${resultat.nom} » transmis. Sur iPhone / iPad, le fichier d'origine n'est pas remplacé : `
+        + 'choisissez « Enregistrer dans Fichiers » pour garder cette version.', 'succes', 6000);
     } else {
       notifier(`Téléchargement de « ${resultat.nom} » lancé.`, 'succes');
     }
