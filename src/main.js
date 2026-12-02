@@ -2,6 +2,7 @@
 import './styles/base.css';
 import './styles/visionneuse.css';
 import './styles/composants.css';
+import './styles/tactile.css';
 
 import { etat, on } from './state.js';
 import { ouvrir } from './document.js';
@@ -20,12 +21,17 @@ import { initSurlignage } from './ui/outil-surlignage.js';
 import { initPalette } from './ui/palette-modifications.js';
 import { initBarreSelection } from './ui/barre-selection.js';
 import { initPoignees } from './ui/poignees.js';
-import { signalerErreur } from './ui/dialogues.js';
+import { signalerErreur, notifier } from './ui/dialogues.js';
+import { initDisposition } from './ui/disposition.js';
+import { initInterfaceTactile } from './ui/interface-tactile.js';
+import { initGestes } from './pdf/gestes.js';
 
 function demarrer() {
+  initDisposition(); // iPhone / iPad / ordinateur : avant tout le reste
   placerIcones();
   const visionneuse = document.getElementById('visionneuse');
   initVisionneuse(visionneuse);
+  initGestes(visionneuse);
   initTheme();
   initPanneauGauche();
   initRecherche();
@@ -38,6 +44,7 @@ function demarrer() {
   initBarreSelection(visionneuse);
   initPoignees(visionneuse);
   initBarreOutils();
+  initInterfaceTactile();
 
   // Le panneau des miniatures suit le document
   on('document', ({ nouveau }) => construirePanneau(etat.pdf, { garderOnglet: !nouveau }));
@@ -93,4 +100,18 @@ function estUnPdf(octets) {
   return String.fromCharCode(...octets.slice(0, 1024)).includes('%PDF');
 }
 
+/**
+ * Application installable (écran d'accueil iPhone / iPad) : enregistre le service worker
+ * qui garde une copie de l'application pour le hors connexion (version publiée seulement).
+ */
+function activerHorsConnexion() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  const dejaControle = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.register('./sw.js').catch((erreur) => console.warn('Hors connexion indisponible', erreur));
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (dejaControle) notifier('Nouvelle version de Nico PDF installée : rechargez la page pour l\'utiliser.', 'info', 8000);
+  });
+}
+
 demarrer();
+activerHorsConnexion();

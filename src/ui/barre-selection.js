@@ -2,6 +2,7 @@
 // surligner (6 couleurs), souligner, barrer, surligner + commenter, copier,
 // et case « Surlignage continu » pour enchaîner les surlignages sans repasser par la barre.
 import { etat, on } from '../state.js';
+import { estTactile } from './disposition.js';
 import { COULEURS } from '../pdf/annotations.js';
 import { attendreAnnotation } from '../modifications.js';
 import {
@@ -22,9 +23,15 @@ export function initBarreSelection(element) {
     if (barre?.contains(e.target)) return;
     setTimeout(montrerSiSelection, 0);
   });
-  // La barre disparaît dès que la sélection est perdue, au défilement, ou au changement d'outil
+  // La barre disparaît dès que la sélection est perdue, au défilement, ou au changement d'outil.
+  // Sur iPhone / iPad, la sélection se fait par appui long puis poignées : on affiche la barre
+  // quand la sélection ne bouge plus depuis un instant.
+  let attenteTactile = null;
   document.addEventListener('selectionchange', () => {
     if (barre && !barre.hidden && window.getSelection()?.isCollapsed) cacher();
+    if (!estTactile() || etat.outil !== 'selection' || !etat.pdf || etat.lectureSeule) return;
+    clearTimeout(attenteTactile);
+    attenteTactile = setTimeout(montrerSiSelection, 600);
   });
   document.addEventListener('pointerdown', (e) => {
     if (barre && !barre.hidden && !barre.contains(e.target)) cacher();

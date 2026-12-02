@@ -1,0 +1,434 @@
+/* Adaptation tactile : iPhone (disposition « compacte ») et iPad (disposition « tablette »).
+   La disposition « bureau » (PC, Mac) n'est pas modifiée par ce fichier. */
+
+:root {
+  --hauteur-basse: 0px;
+  --clavier: 0px;
+  /* Hauteur réelle de la barre du haut, zone de l'encoche / Dynamic Island comprise */
+  --haut-total: calc(var(--hauteur-barre) + env(safe-area-inset-top, 0px));
+}
+
+@supports (height: 100dvh) {
+  body {
+    height: 100dvh; /* hauteur visible réelle (barres de Safari comprises) */
+  }
+}
+
+/* Éléments propres au tactile, masqués par défaut */
+#btn-plus,
+.barre-basse,
+.poignee-feuille {
+  display: none;
+}
+
+/* ---------- Commun aux écrans tactiles ---------- */
+
+/* Le pincement et le double toucher de la zone des pages sont gérés par Nico PDF (pdf/gestes.js) */
+.visionneuse {
+  touch-action: pan-x pan-y;
+}
+
+html.tactile {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.tactile :is(button, [role='button'], .miniature, .carte-page) {
+  touch-action: manipulation;
+}
+
+/* 16 px minimum : sinon Safari agrandit toute la page quand on touche un champ */
+html.tactile :is(input, select, textarea) {
+  font-size: 16px;
+}
+
+/* Outils de la page : pas de menu système (Copier, Rechercher…) à l'appui long */
+:is(.outil-capture, .outil-retouche, .outil-surlignage) .calque-outil {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Sans survol, les actions des miniatures restent visibles */
+html.tactile .actions-carte {
+  opacity: 1;
+}
+
+/* Zones sûres : encoche, Dynamic Island, coins arrondis */
+html.tactile .barre-outils {
+  height: var(--haut-total);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+
+html.tactile .barre-recherche {
+  top: calc(var(--haut-total) + 8px);
+}
+
+html.tactile .organiseur {
+  top: var(--haut-total);
+}
+
+/* ---------- Disposition « tablette » (iPad) ---------- */
+
+[data-disposition='tablette'] {
+  --hauteur-barre: 56px;
+  --largeur-panneau-droit: 320px;
+}
+
+[data-disposition='tablette'] .barre-outils :is(.btn, .btn-icone) {
+  min-width: 44px;
+  height: 44px;
+}
+
+[data-disposition='tablette'] :is(.champ-page, .choix) {
+  height: 40px;
+}
+
+[data-disposition='tablette'] .onglet {
+  height: 44px;
+}
+
+/* Barre allégée : les commandes moins fréquentes passent dans le menu « ⋯ » */
+[data-disposition='tablette'] :is(
+    .marque, #btn-enregistrer-sous, #btn-definitif, #btn-theme, #btn-inverser, #btn-a-propos,
+    #btn-rotation-vue, #choix-mode, #choix-zoom, #btn-zoom-moins, #btn-zoom-plus, #btn-page-prec, #btn-page-suiv
+  ) {
+  display: none;
+}
+
+[data-disposition='tablette'] :is(.btn.outil span, #btn-organiser span, #btn-ouvrir span) {
+  display: none;
+}
+
+[data-disposition='tablette'] #btn-plus {
+  display: inline-flex;
+}
+
+[data-disposition='tablette'] .btn-mini {
+  width: 36px;
+  height: 36px;
+}
+
+/* ---------- Disposition « compacte » (iPhone) ---------- */
+
+[data-disposition='compacte'] {
+  --hauteur-barre: 52px;
+  --hauteur-basse: 56px;
+}
+
+/* Barre du haut : ouvrir, annuler, rétablir, numéro de page, « ⋯ » */
+[data-disposition='compacte'] .barre-outils {
+  gap: 2px;
+  overflow: hidden;
+}
+
+[data-disposition='compacte'] .barre-outils .groupe {
+  display: contents;
+}
+
+[data-disposition='compacte'] .barre-outils .groupe > * {
+  display: none;
+}
+
+[data-disposition='compacte'] .barre-outils :is(#btn-ouvrir, #btn-annuler, #btn-retablir, #btn-plus) {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+[data-disposition='compacte'] #btn-ouvrir span {
+  display: none;
+}
+
+[data-disposition='compacte'] .barre-outils :is(#champ-page, #total-pages) {
+  display: inline-block;
+}
+
+[data-disposition='compacte'] #champ-page {
+  margin-left: auto;
+  height: 36px;
+}
+
+[data-disposition='compacte'] #btn-plus {
+  margin-left: auto;
+}
+
+/* Barre du bas : Pages · Chercher · Outils · Enregistrer */
+[data-disposition='compacte'] .barre-basse {
+  display: flex;
+  flex-shrink: 0;
+  height: calc(var(--hauteur-basse) + env(safe-area-inset-bottom, 0px));
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: var(--surface);
+  border-top: 1px solid var(--bordure);
+  z-index: 30;
+}
+
+.barre-basse button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--texte-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.barre-basse button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.barre-basse button:active {
+  color: var(--accent);
+}
+
+/* Lecture plein écran : un toucher sur la page masque les barres */
+body.immersif .barre-outils,
+body.immersif .barre-basse {
+  display: none;
+}
+
+/* Panneaux latéraux masqués : ils deviennent des feuilles glissantes */
+[data-disposition='compacte'] body.sans-panneau .panneau-gauche {
+  display: flex;
+}
+
+/* ---------- Feuilles glissantes (disposition compacte) ---------- */
+
+.voile-feuille {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgb(0 0 0 / 0.35);
+}
+
+[data-disposition='compacte'] .feuille,
+.feuille-menu {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: auto;
+  max-height: 70dvh;
+  background: var(--surface);
+  border: none;
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--ombre-flottante);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transition: transform 0.25s ease, max-height 0.25s ease;
+}
+
+/* Feuilles « menu » et panneau des pages : cachées sous l'écran tant qu'elles sont fermées */
+.feuille-menu,
+[data-disposition='compacte'] .panneau-gauche {
+  transform: translateY(110%);
+}
+
+.feuille-menu.ouverte,
+[data-disposition='compacte'] .panneau-gauche.ouverte {
+  transform: none;
+}
+
+[data-disposition='compacte'] .panneau-gauche {
+  height: 62dvh;
+  max-height: none;
+}
+
+[data-disposition='compacte'] .feuille.pleine,
+.feuille-menu.pleine {
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px);
+}
+
+[data-disposition='compacte'] .poignee-feuille,
+.feuille-menu .poignee-feuille {
+  display: block;
+  flex-shrink: 0;
+  height: 28px;
+  cursor: grab;
+  touch-action: none;
+  position: relative;
+}
+
+.poignee-feuille::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 3px;
+  background: var(--bordure-forte);
+}
+
+/* Panneau de retouche / surlignage : au-dessus de la barre du bas, puis du clavier quand il s'ouvre */
+[data-disposition='compacte'] .panneau-droit.feuille-outil {
+  bottom: calc(var(--hauteur-basse) + env(safe-area-inset-bottom, 0px));
+  max-height: 55dvh;
+  overflow-y: auto;
+  z-index: 35;
+  border-top: 1px solid var(--bordure);
+}
+
+[data-disposition='compacte'].clavier-ouvert .panneau-droit.feuille-outil {
+  bottom: var(--clavier);
+  max-height: calc(100dvh - var(--clavier) - var(--haut-total) - 60px);
+}
+
+[data-disposition='compacte'] .panneau-droit.feuille-outil.reduite {
+  max-height: 72px;
+  overflow: hidden;
+}
+
+[data-disposition='compacte'] .panneau-droit .retouche {
+  padding-top: 0;
+}
+
+/* Avertissement plus court sur petit écran */
+[data-disposition='compacte'] .panneau-droit .avertissement {
+  font-size: 12px;
+}
+
+/* Menus */
+.feuille-menu {
+  overflow-y: auto;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.feuille-menu h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.feuille-menu h3 {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-3);
+  margin: 14px 0 6px;
+}
+
+.elements-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.element-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.element-menu svg {
+  flex-shrink: 0;
+  color: var(--texte-2);
+}
+
+.element-menu.actif {
+  border-color: var(--accent);
+  background: var(--accent-doux);
+  color: var(--accent);
+}
+
+.element-menu.actif svg {
+  color: var(--accent);
+}
+
+.element-menu:disabled {
+  opacity: 0.38;
+}
+
+/* Sur iPad, les menus apparaissent comme une fenêtre centrée en bas */
+[data-disposition='tablette'] .feuille-menu,
+[data-disposition='bureau'] .feuille-menu {
+  left: 50%;
+  right: auto;
+  width: min(560px, calc(100vw - 32px));
+  margin-left: calc(min(560px, calc(100vw - 32px)) / -2);
+  bottom: 16px;
+  border-radius: 16px;
+}
+
+/* ---------- Autres éléments en disposition compacte ---------- */
+
+[data-disposition='compacte'] .barre-recherche {
+  left: 8px;
+  right: 8px;
+}
+
+[data-disposition='compacte'] .barre-recherche input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+[data-disposition='compacte'] .barre-recherche .compte {
+  min-width: 0;
+}
+
+[data-disposition='compacte'] .organiseur {
+  bottom: calc(var(--hauteur-basse) + env(safe-area-inset-bottom, 0px));
+}
+
+[data-disposition='compacte'] .grille-pages {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  padding: 8px 12px 24px;
+  gap: 10px;
+}
+
+[data-disposition='compacte'] .dialogue {
+  width: calc(100vw - 24px);
+}
+
+[data-disposition='compacte'] .dialogue .corps {
+  max-height: 65dvh;
+}
+
+[data-disposition='compacte'] .zone-pages {
+  padding: 8px;
+  gap: 8px;
+}
+
+/* Pendant l'édition d'un texte (iPhone) : le formulaire d'abord, les consignes se masquent */
+[data-disposition='compacte'] .panneau-droit:has(form:not([hidden])) :is(.avertissement, .consigne, #btn-placer-texte) {
+  display: none;
+}
+
+/* Notifications en haut de l'écran : elles ne recouvrent ni la barre du bas ni les feuilles */
+[data-disposition='compacte'] .notifications {
+  top: calc(var(--haut-total) + 8px);
+  bottom: auto;
+}
+
+/* Cibles de 44 points (règle d'Apple) dans les listes du panneau des pages */
+html.tactile .titre-signet,
+html.tactile .bascule,
+html.tactile .onglet {
+  min-height: 44px;
+}
+
+html.tactile .bascule {
+  width: 36px;
+}

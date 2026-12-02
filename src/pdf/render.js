@@ -9,7 +9,12 @@ import { etat, emit } from '../state.js';
 const MARGE = 16; // espace entre les pages, en pixels
 const ZOOM_MIN = 0.1;
 const ZOOM_MAX = 8;
-const PIXELS_MAX = 16_000_000; // taille maximale d'un canvas (mémoire)
+// Appareils tactiles (iPhone, iPad) : mémoire plus limitée, on dessine moins et moins fin.
+const TACTILE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const PIXELS_MAX = TACTILE ? 8_000_000 : 16_000_000; // taille maximale d'un canvas (mémoire)
+const MARGE_RENDU = TACTILE ? '60% 0px' : '150% 0px'; // pages voisines préparées à l'avance
+/** Densité de pixels utilisée pour le rendu (limitée à ×2 sur tactile : écrans ×3 trop gourmands). */
+const densite = () => Math.min(window.devicePixelRatio || 1, TACTILE ? 2 : 4);
 
 let conteneur = null; // zone défilante
 let zonePages = null; // conteneur des pages
@@ -105,7 +110,7 @@ export async function afficherDocument(pdf, { page = 1, conserverPosition = fals
   });
   zonePages.append(fragment);
 
-  observateur = new IntersectionObserver(surVisibilite, { root: conteneur, rootMargin: '150% 0px' });
+  observateur = new IntersectionObserver(surVisibilite, { root: conteneur, rootMargin: MARGE_RENDU });
   divs.forEach((div) => observateur.observe(div));
 
   etat.pageCourante = Math.min(Math.max(1, ancre?.page ?? page), pdf.numPages);
@@ -183,6 +188,10 @@ function appliquerMiseEnPage({ ancre = lireAncre() } = {}) {
       conteneur.scrollTop = zonePages.offsetTop + div.offsetTop + ancre.fraction * div.offsetHeight - (ancre.fraction ? 0 : MARGE / 2);
     }
   }
+  // Formats mixtes (page paysage plus large) : on recentre horizontalement la vue
+  if (etat.modeZoom !== 'libre') {
+    conteneur.scrollLeft = Math.max(0, (conteneur.scrollWidth - conteneur.clientWidth) / 2);
+  }
   emit('zoom', etat.zoom);
   planifierRendu();
 }
@@ -193,6 +202,41 @@ export function definirZoom(zoom) {
   etat.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom));
   etat.modeZoom = 'libre';
   appliquerMiseEnPage();
+}
+
+/**
+ * Zoom en gardant immobile le point de l'écran situé sous les doigts (pincement, double toucher).
+ * @param {number} zoom nouveau zoom
+ * @param {number} clientX position à l'écran (pixels)
+ * @param {number} clientY
+ */
+export function definirZoomAutour(zoom, clientX, clientY) {
+  const r = conteneur.getBoundingClientRect();
+  const px = clientX - r.left;
+  const py = clientY - r.top;
+  const docX = conteneur.scrollLeft + px;
+  const docY = conteneur.scrollTop + py;
+  const ancien = etat.zoom;
+  etat.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom));
+  etat.modeZoom = 'libre';
+  appliquerMiseEnPage();
+  const ratio = etat.zoom / ancien;
+  conteneur.scrollLeft = docX * ratio - px;
+  conteneur.scrollTop = docY * ratio - py;
+}
+
+/** Aperçu fluide pendant un pincement : simple agrandissement de l'image, sans redessiner. */
+export function apercuZoom(facteur, clientX, clientY) {
+  const r = conteneur.getBoundingClientRect();
+  const ox = conteneur.scrollLeft + clientX - r.left - zonePages.offsetLeft;
+  const oy = conteneur.scrollTop + clientY - r.top - zonePages.offsetTop;
+  zonePages.style.transformOrigin = `${ox}px ${oy}px`;
+  zonePages.style.transform = `scale(${facteur})`;
+}
+
+export function finApercuZoom() {
+  zonePages.style.transform = '';
+  zonePages.style.transformOrigin = '';
 }
 
 export function zoomer(facteur) {
@@ -298,7 +342,7 @@ function surVisibilite(entrees) {
 }
 
 function cleRendu() {
-  return `${etat.zoom.toFixed(4)}|${etat.rotationVue}|${window.devicePixelRatio || 1}`;
+  return `${etat.zoom.toFixed(4)}|${etat.rotationVue}|${densite()}`;
 }
 
 /** Dessine, une par une, les pages visibles qui ne sont pas à jour. */
@@ -333,7 +377,7 @@ async function rendrePage(n, cle) {
 
   const rotation = (page.rotate + etat.rotationVue) % 360;
   const vue = page.getViewport({ scale: etat.zoom, rotation });
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = densite();
   let echelle = dpr;
   if (vue.width * vue.height * dpr * dpr > PIXELS_MAX) {
     echelle = Math.sqrt(PIXELS_MAX / (vue.width * vue.height));

@@ -54,6 +54,9 @@ export function afficherAPropos() {
           ailleurs, le fichier est téléchargé.
           ${accesFichiersDisponible ? '<em>(disponible dans ce navigateur)</em>' : '<em>(non disponible dans ce navigateur)</em>'}</li>
         <li><strong>Surlignage</strong> : il faut un texte sélectionnable ; sinon (scan, plan), utiliser le type « Zone ». La corbeille est vidée à l'ouverture d'un autre document.</li>
+        <li><strong>iPhone et iPad</strong> : le fichier d'origine ne peut pas être remplacé ; « Enregistrer » ouvre la feuille
+          « Partager » (choisir « Enregistrer dans Fichiers »). Ajoutez Nico PDF à l'écran d'accueil (Safari : Partager →
+          « Sur l'écran d'accueil ») pour l'utiliser hors connexion et garder vos réglages.</li>
         <li><strong>Hors périmètre</strong> : formulaires, caviardage, comparaison de versions.</li>
       </ul>
 
