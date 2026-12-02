@@ -88,6 +88,14 @@ export const FONCTIONS = [
     ],
   },
   {
+    theme: 'Confidentialité',
+    elements: [
+      'Aucun envoi : vos PDF sont lus et modifiés uniquement sur votre appareil',
+      'Verrou réseau : le navigateur bloque toute connexion vers un autre site que celui de Nico PDF',
+      'Rappel avant d\'enregistrer un fichier modifiable qui contient encore l\'ancien texte des retouches',
+    ],
+  },
+  {
     theme: 'iPhone et iPad',
     elements: [
       'Interface adaptée automatiquement : iPhone (barre en bas, feuilles glissantes), iPad (barre allégée, menu « ⋯ »), ordinateur inchangé',
@@ -100,6 +108,14 @@ export const FONCTIONS = [
 
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
+  {
+    version: '1.6.1',
+    date: '2026-12-02',
+    modifications: [
+      'Sécurité : verrou réseau (Content-Security-Policy), le navigateur bloque tout envoi vers un autre site, même si le code était modifié',
+      'Rappel avant d\'enregistrer un fichier modifiable avec retouches : l\'ancien texte y reste, utiliser la version définitive pour l\'envoyer',
+    ],
+  },
   {
     version: '1.6.0',
     date: '2026-12-01',
@@ -126,15 +142,6 @@ export const HISTORIQUE = [
       'Nouvel outil « Surligner » : surligner, souligner, barrer, surligner une zone, en 6 couleurs ; commentaires affichés au survol',
       'Nouvelle palette « Modifs » : surlignages, commentaires et retouches de texte, accès direct, poubelle',
       'Corbeille : un élément supprimé par erreur peut être restauré',
-    ],
-  },
-  {
-    version: '1.3.0',
-    date: '2026-11-26',
-    modifications: [
-      'Retouche : le nouveau texte est écrit avec la police d\'origine du PDF (même dessin des lettres), proposée par défaut',
-      'Contrôle des lettres disponibles dans la police intégrée, avec message si une lettre manque',
-      'Police proche mieux choisie, d\'après le vrai nom de la police lu dans le fichier',
     ],
   },
 ];
