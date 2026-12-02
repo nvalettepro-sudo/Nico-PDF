@@ -18,6 +18,51 @@ import {
 
 let operationEnCours = false;
 
+// ---------- Rappel de confidentialité ----------
+// Un fichier *modifiable* garde l'ancien texte sous chaque retouche, et la mémoire des retouches
+// (texte d'origine compris). Avant de l'enregistrer, on le rappelle une fois par document.
+let nbRetouches = 0;
+let rappelMontre = false;
+
+/** Compte les retouches du document ouvert (en arrière-plan, après chaque chargement). */
+async function compterRetouches() {
+  const octets = etat.octets;
+  try {
+    const n = lireRetouches(await ouvrirAvecPdfLib(octets)).length;
+    if (octets === etat.octets) nbRetouches = n;
+  } catch {
+    nbRetouches = 0; // PDF protégé ou illisible par pdf-lib : pas de retouche possible
+  }
+}
+
+/**
+ * Rappel avant d'enregistrer un fichier modifiable qui contient des retouches.
+ * @returns {Promise<'enregistrer'|'definitif'|null>} choix de l'utilisateur
+ */
+async function rappelAvantEnregistrement() {
+  if (!nbRetouches) return 'enregistrer';
+  if (rappelMontre) {
+    notifier(`Fichier modifiable : l'ancien texte reste caché sous ${nbRetouches > 1 ? `les ${nbRetouches} retouches` : 'la retouche'}. `
+      + 'Pour l\'envoyer à quelqu\'un, utilisez la version définitive.', 'attention', 6000);
+    return 'enregistrer';
+  }
+  const { valeur } = await ouvrirDialogue({
+    titre: 'Avant d\'enregistrer',
+    contenu: `<p>Ce fichier <strong>modifiable</strong> contient encore l'ancien texte, caché sous
+      ${nbRetouches > 1 ? `les ${nbRetouches} retouches` : 'la retouche'}, ainsi que la mémoire des retouches
+      (texte d'origine compris). Toute personne qui reçoit ce fichier peut le retrouver.</p>
+      <p>C'est utile pour continuer à travailler. <strong>Pour envoyer le document à quelqu'un,
+      utilisez la version définitive</strong> : l'ancien texte en est réellement retiré.</p>`,
+    boutons: [
+      { libelle: 'Annuler', valeur: null },
+      { libelle: 'Créer la version définitive', valeur: 'definitif' },
+      { libelle: 'Enregistrer (modifiable)', valeur: 'enregistrer', principal: true },
+    ],
+  });
+  if (valeur) rappelMontre = true;
+  return valeur;
+}
+
 /** Ouvre un PDF : depuis le sélecteur de fichier, ou à partir d'un fichier déjà lu. */
 export async function ouvrir(fichier = null) {
   if (etat.modifie && !(await confirmer('Modifications non enregistrées',
@@ -40,6 +85,9 @@ export async function ouvrir(fichier = null) {
     viderHistorique();
     document.title = `${fichier.nom} — Nico PDF`;
     await afficherDocument(pdf, { page: 1 });
+    nbRetouches = 0;
+    rappelMontre = false;
+    compterRetouches();
     emit('document', { nouveau: true });
     if (chiffre) {
       notifier('PDF protégé : ouvert en lecture seule, les outils de modification sont désactivés.', 'attention', 6000);
@@ -60,6 +108,7 @@ async function recharger(octets, { page } = {}) {
   etat.nbPages = pdf.numPages;
   await afficherDocument(pdf, { page: page ?? etat.pageCourante, conserverPosition: page === undefined });
   ancien?.loadingTask.destroy();
+  compterRetouches();
   emit('document', { nouveau: false });
 }
 
@@ -143,7 +192,10 @@ export async function enregistrer() {
     await informer('Lecture seule', 'Ce PDF est protégé : utilisez plutôt « Enregistrer sous » pour en garder une copie identique.');
     return;
   }
-  if (!etat.poignee) return enregistrerSous();
+  const choix = await rappelAvantEnregistrement();
+  if (choix === 'definitif') return enregistrerDefinitif();
+  if (choix !== 'enregistrer') return;
+  if (!etat.poignee) return enregistrerSous({ rappelFait: true });
   try {
     const ok = await ecrireSurFichier(etat.poignee, etat.octets);
     if (!ok) return enregistrerSous();
@@ -157,8 +209,13 @@ export async function enregistrer() {
 }
 
 /** Enregistrer sous : choix d'un emplacement (Chrome / Edge) ou téléchargement. */
-export async function enregistrerSous() {
+export async function enregistrerSous({ rappelFait = false } = {}) {
   if (!etat.pdf) return;
+  if (!rappelFait) {
+    const choix = await rappelAvantEnregistrement();
+    if (choix === 'definitif') return enregistrerDefinitif();
+    if (choix !== 'enregistrer') return;
+  }
   try {
     const resultat = await demanderEmplacement(etat.octets, etat.nomFichier || 'document.pdf');
     if (!resultat) return;
