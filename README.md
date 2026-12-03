@@ -183,6 +183,7 @@ src/styles/tactile.css   apparence sur iPhone et iPad
 public/manifest.webmanifest, public/icones/   application installable (écran d'accueil)
 src/ui/                  barre d'outils, panneaux, boîtes de dialogue, thème…
 src/styles/              apparence
+.claude/                 préparation automatique des sessions de travail Claude Code (hook de démarrage)
 scripts/                 copie des ressources PDF.js, vérification de la version, PDF de test, icônes,
                          modèle du service worker (copie locale de l'application pour le hors connexion)
 ```
