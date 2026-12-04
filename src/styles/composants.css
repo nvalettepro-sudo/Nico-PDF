@@ -1248,3 +1248,22 @@ button.modif-corps {
 body.continu-actif .notifications {
   bottom: 68px;
 }
+
+/* ---------- Barre d'outils adaptative (ordinateur) : étapes ajoutées par ui/barre-adaptative.js ---------- */
+.barre-outils.sans-marque .marque {
+  display: none;
+}
+
+.barre-outils.sans-libelles :is(.btn.outil span, #btn-organiser span, #btn-ouvrir span) {
+  display: none;
+}
+
+/* Boutons secondaires : accessibles dans le menu « ⋯ » */
+.barre-outils.reduite :is(#btn-theme, #btn-inverser, #btn-rotation-vue, #choix-mode, #btn-enregistrer-sous, #btn-definitif),
+.barre-outils.minimale :is(#btn-zoom-moins, #btn-zoom-plus, #btn-page-prec, #btn-page-suiv) {
+  display: none;
+}
+
+.barre-outils.reduite #btn-plus {
+  display: inline-flex;
+}

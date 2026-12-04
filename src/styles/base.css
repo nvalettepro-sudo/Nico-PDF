@@ -167,20 +167,6 @@ body.sans-panneau .panneau-gauche {
   font-size: 13px;
 }
 
-@media (max-width: 1480px) {
-  .marque {
-    display: none;
-  }
-}
-
-@media (max-width: 1240px) {
-  .btn.outil span,
-  #btn-organiser span,
-  #btn-ouvrir span {
-    display: none;
-  }
-}
-
 @media (max-width: 800px) {
   :root {
     --largeur-panneau: 150px;
