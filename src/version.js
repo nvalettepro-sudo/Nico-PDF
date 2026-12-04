@@ -24,6 +24,7 @@ export const FONCTIONS = [
       'Affichage net sur écran haute densité, pages dessinées à la demande',
       'Miniatures des pages et signets en arborescence',
       'Zoom : boutons, Ctrl+molette, ajuster à la largeur ou à la page',
+      'Barre d\'outils qui s\'adapte à la largeur de la fenêtre : recherche et ⓘ toujours visibles, boutons secondaires dans le menu « ⋯ »',
       'Rotation de l\'affichage (sans modifier le fichier)',
       'Modes défilement continu, page simple et double page',
       'Recherche de texte (Ctrl+F), insensible à la casse et aux accents',
@@ -109,6 +110,15 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.6.2',
+    date: '2026-12-04',
+    modifications: [
+      'Correctif : le bouton ⓘ (et thème, inversion des couleurs) sortait de l\'écran quand la fenêtre faisait moins de 1 700 px de large',
+      'La barre d\'outils se réduit désormais automatiquement jusqu\'à tenir : icônes seules, puis boutons secondaires dans le menu « ⋯ »',
+      'Fenêtre d\'ordinateur très étroite (moins de 960 px) : l\'interface compacte prend le relais',
+    ],
+  },
+  {
     version: '1.6.1',
     date: '2026-12-02',
     modifications: [
@@ -133,15 +143,6 @@ export const HISTORIQUE = [
       'Mini-barre au-dessus du texte sélectionné : surligner en un clic, souligner, barrer, commenter, copier',
       'Surlignage continu (case de la mini-barre) avec bandeau et curseur surligneur ; Alt + sélection pour un surlignage immédiat',
       'Poignées pour allonger ou raccourcir un surlignage par ses deux bouts, ou redimensionner une zone',
-    ],
-  },
-  {
-    version: '1.4.0',
-    date: '2026-11-26',
-    modifications: [
-      'Nouvel outil « Surligner » : surligner, souligner, barrer, surligner une zone, en 6 couleurs ; commentaires affichés au survol',
-      'Nouvelle palette « Modifs » : surlignages, commentaires et retouches de texte, accès direct, poubelle',
-      'Corbeille : un élément supprimé par erreur peut être restauré',
     ],
   },
 ];
