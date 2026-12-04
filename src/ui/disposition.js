@@ -6,7 +6,10 @@
 // La disposition est écrite dans <html data-disposition="…"> : les styles s'y adaptent.
 import { emit } from '../state.js';
 
-const LARGEUR_COMPACTE = 700; // en pixels CSS
+// Largeur (en pixels CSS) sous laquelle l'interface compacte prend le relais.
+// Souris : la barre d'outils de l'ordinateur, réduite au minimum, a besoin d'environ 890 px.
+const LARGEUR_COMPACTE_TACTILE = 700;
+const LARGEUR_COMPACTE_SOURIS = 960;
 
 const tactile = matchMedia('(pointer: coarse)');
 
@@ -22,7 +25,7 @@ export function disposition() {
 
 function calculer() {
   const largeur = window.innerWidth;
-  if (largeur < LARGEUR_COMPACTE) return 'compacte';
+  if (largeur < (tactile.matches ? LARGEUR_COMPACTE_TACTILE : LARGEUR_COMPACTE_SOURIS)) return 'compacte';
   return tactile.matches ? 'tablette' : 'bureau';
 }
 
