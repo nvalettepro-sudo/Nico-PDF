@@ -5,7 +5,7 @@
 Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur : Chrome ou Edge sur ordinateur, Safari sur iPhone et iPad.
 Usage personnel. **Les PDF ne quittent jamais l'ordinateur** : aucun serveur, aucun suivi.
 
-**Version actuelle : 1.6.0** — le détail (liste des fonctions, historique des 4 dernières versions)
+**Version actuelle : 1.6.1** — le détail (liste des fonctions, historique des 4 dernières versions)
 est dans l'application : bouton **ⓘ À propos**, en haut à droite.
 Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE.md`).
 
@@ -60,6 +60,19 @@ en plein écran, **fonctionne hors connexion**, et Safari ne supprime plus ses r
 | --- | --- | --- |
 | **Enregistrer** (Ctrl+S) — *modifiable* | Les retouches sont mémorisées dans le fichier : en le rouvrant, un clic sur une retouche permet de la corriger, la déplacer ou la supprimer. L'ancien texte reste caché dessous. | Pendant le travail |
 | **Enregistrer en version définitive** | Crée « … (définitif).pdf » : l'ancien texte est **réellement retiré** (vérifié automatiquement), les retouches sont figées. Le texte reste sélectionnable. Le fichier modifiable est conservé. | Avant d'envoyer le document |
+
+## Confidentialité et sécurité
+
+| Question | Réponse |
+| --- | --- |
+| Mes PDF sont-ils envoyés quelque part ? | **Non.** Ils sont lus et modifiés dans le navigateur, sur l'appareil. Le code ne contient aucun envoi de données. |
+| GitHub voit-il mes fichiers ? | **Non.** GitHub héberge seulement le code de l'application (public) ; il voit les visites du site (adresse IP), pas les PDF. |
+| Et si le code était un jour modifié ? | Un **verrou réseau** (Content-Security-Policy) fait bloquer par le navigateur toute connexion vers un autre site. |
+| Que garde l'appareil ? | Des réglages (thème, couleurs de surlignage) et une copie de l'application pour le hors connexion. Aucun PDF. |
+| Puis-je envoyer un fichier retouché ? | Oui, mais **la version définitive** : le fichier modifiable garde l'ancien texte et la mémoire des retouches. Un rappel s'affiche avant d'enregistrer. |
+
+Bonnes pratiques : double authentification sur le compte GitHub (seul ce compte peut modifier le site) ;
+pour des documents sensibles sur ordinateur, un profil de navigateur sans extensions.
 
 ## Limites à connaître
 
@@ -170,6 +183,7 @@ src/styles/tactile.css   apparence sur iPhone et iPad
 public/manifest.webmanifest, public/icones/   application installable (écran d'accueil)
 src/ui/                  barre d'outils, panneaux, boîtes de dialogue, thème…
 src/styles/              apparence
+.claude/                 préparation automatique des sessions de travail Claude Code (hook de démarrage)
 scripts/                 copie des ressources PDF.js, vérification de la version, PDF de test, icônes,
                          modèle du service worker (copie locale de l'application pour le hors connexion)
 ```

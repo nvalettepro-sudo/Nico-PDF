@@ -35,11 +35,43 @@ function serviceWorker() {
   };
 }
 
+/**
+ * Verrou réseau (Content-Security-Policy) ajouté à la page publiée.
+ * Le navigateur y refuse toute connexion vers un autre site que celui de Nico PDF :
+ * même si le code était un jour modifié, un PDF ne pourrait pas être envoyé ailleurs.
+ * (Pas en développement : le serveur de test de Vite a besoin de scripts intégrés.)
+ */
+const VERROU = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'", // décodeurs d'images de PDF.js (WebAssembly)
+  "worker-src 'self' blob:",
+  "connect-src 'self' blob: data:",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data: blob:",
+  "style-src 'self' 'unsafe-inline'", // positions et couleurs calculées (aucun envoi possible)
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "frame-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+function verrouReseau() {
+  return {
+    name: 'nico-pdf-verrou-reseau',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return html.replace('<meta charset="UTF-8" />',
+        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${VERROU}" />`);
+    },
+  };
+}
+
 // Chemins relatifs : l'application fonctionne quel que soit le nom
 // du dépôt GitHub Pages (https://<utilisateur>.github.io/<depot>/).
 export default defineConfig({
   base: './',
-  plugins: [serviceWorker()],
+  plugins: [verrouReseau(), serviceWorker()],
   build: {
     target: 'es2022',
     sourcemap: false,

@@ -26,6 +26,15 @@ export function afficherAPropos() {
           </div>`).join('')}
       </div>
 
+      <h3>Confidentialité</h3>
+      <ul class="limites">
+        <li><strong>Vos PDF restent sur votre appareil</strong> : ils sont lus et modifiés dans le navigateur ;
+          GitHub héberge seulement le code de l'application, jamais vos fichiers.</li>
+        <li><strong>Verrou réseau</strong> : le navigateur interdit à Nico PDF toute connexion vers un autre site.</li>
+        <li><strong>Fichier modifiable</strong> : il garde l'ancien texte sous les retouches et la mémoire des retouches.
+          Pour envoyer un document retouché, utilisez <strong>« Enregistrer en version définitive »</strong>.</li>
+      </ul>
+
       <h3>Raccourcis clavier</h3>
       <table class="raccourcis">
         <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Ouvrir un PDF</td></tr>
