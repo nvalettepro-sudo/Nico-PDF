@@ -24,6 +24,7 @@ import { initPoignees } from './ui/poignees.js';
 import { signalerErreur, notifier } from './ui/dialogues.js';
 import { initDisposition } from './ui/disposition.js';
 import { initInterfaceTactile } from './ui/interface-tactile.js';
+import { initBarreAdaptative } from './ui/barre-adaptative.js';
 import { initGestes } from './pdf/gestes.js';
 
 function demarrer() {
@@ -45,6 +46,7 @@ function demarrer() {
   initPoignees(visionneuse);
   initBarreOutils();
   initInterfaceTactile();
+  initBarreAdaptative();
 
   // Le panneau des miniatures suit le document
   on('document', ({ nouveau }) => construirePanneau(etat.pdf, { garderOnglet: !nouveau }));
