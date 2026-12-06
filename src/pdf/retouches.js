@@ -28,11 +28,16 @@ export function lireRetouches(doc) {
   if (!Array.isArray(liste)) return [];
   const pages = doc.getPages();
   return liste.map((r) => {
-    const index = pages.findIndex((p) => p.ref === versRef(r.pageRef));
-    if (index < 0) return null;
-    const contenus = pages[index].node.Contents();
-    const present = contenus instanceof PDFArray && contenus.indexOf(versRef(r.fluxRef)) !== undefined;
-    return present ? { ...r, page: index + 1 } : null;
+    // Une entrée mal formée (fichier abîmé ou modifié par un autre outil) est ignorée, sans bloquer les autres
+    try {
+      const index = pages.findIndex((p) => p.ref === versRef(r.pageRef));
+      if (index < 0) return null;
+      const contenus = pages[index].node.Contents();
+      const present = contenus instanceof PDFArray && contenus.indexOf(versRef(r.fluxRef)) !== undefined;
+      return present ? { ...r, page: index + 1 } : null;
+    } catch {
+      return null;
+    }
   }).filter(Boolean);
 }
 
