@@ -259,6 +259,8 @@ export async function enregistrerDefinitif() {
     if (!(await confirmer('Enregistrer en version définitive',
       `Le fichier définitif ne contiendra plus l'ancien texte caché sous ${nbRetouches > 1 ? `les ${nbRetouches} retouches` : 'la retouche'}. `
       + 'Les retouches ne pourront plus être modifiées dans ce fichier.<br><br>'
+      + 'Nico PDF retire aussi cet ancien texte des signets et des métadonnées lorsqu\'il s\'y trouve, '
+      + 'supprime du fichier les données devenues inutiles, puis vérifie le résultat.<br><br>'
       + 'Votre fichier modifiable actuel est conservé tel quel.',
       { libelle: 'Créer la version définitive' }))) return;
 
@@ -266,15 +268,24 @@ export async function enregistrerDefinitif() {
     const resultat = await creerVersionDefinitive(etat.octets);
     document.body.classList.remove('chargement');
 
-    if (resultat.restes.length) {
-      const details = resultat.restes
-        .map((r) => `<li>page ${r.page} : « ${echapper(r.texte.slice(0, 80))} »</li>`).join('');
-      const raisons = resultat.explications.length
-        ? `<p class="discret">Cause probable : ${echapper(resultat.explications.join(' ; '))}.</p>` : '';
+    // Ce qui reste : texte encore présent dans les pages, ailleurs dans le fichier, ou objets inutiles
+    const problemes = [
+      ...resultat.restes.map((r) => `<li>page ${r.page} : « ${echapper(r.texte.slice(0, 80))} »</li>`),
+      ...resultat.ailleurs.map((a) => `<li>${echapper(a.lieu)} : « ${echapper(a.texte.slice(0, 80))} »</li>`),
+    ];
+    if (resultat.orphelinsRestants) {
+      problemes.push(`<li>${resultat.orphelinsRestants} objet${resultat.orphelinsRestants > 1 ? 's' : ''} inutilisé${resultat.orphelinsRestants > 1 ? 's' : ''} restent dans le fichier</li>`);
+    }
+    if (problemes.length) {
+      const raisons = resultat.restes.length && resultat.explications.length
+        ? `<p class="discret">Cause probable pour les pages : ${echapper(resultat.explications.join(' ; '))}.</p>` : '';
+      const conseil = resultat.ailleurs.length
+        ? '<p class="discret">Commentaires : supprimez-les dans l\'onglet « Modifs », puis recommencez. '
+          + 'Signets d\'origine, texte alternatif, champs de formulaire : Nico PDF ne peut pas les modifier.</p>' : '';
       const { valeur } = await ouvrirDialogue({
         titre: 'Ancien texte encore présent',
-        contenu: `<p class="alerte">Une partie du texte d'origine n'a pas pu être retirée :</p><ul>${details}</ul>${raisons}
-          <p>Ce texte reste caché sous le recouvrement, mais il peut encore être copié ou trouvé par une recherche.</p>`,
+        contenu: `<p class="alerte">Une partie du texte d'origine n'a pas pu être retirée :</p><ul>${problemes.join('')}</ul>${raisons}${conseil}
+          <p>Ces éléments peuvent encore être lus par quelqu'un qui reçoit le fichier.</p>`,
         boutons: [
           { libelle: 'Annuler', valeur: false },
           { libelle: 'Enregistrer quand même', valeur: true, principal: true, danger: true },
@@ -283,8 +294,10 @@ export async function enregistrerDefinitif() {
       if (!valeur) return;
     }
     await enregistrerCopie(resultat.octets, nomAvecSuffixe(etat.nomFichier, 'définitif'));
-    if (!resultat.restes.length) {
-      notifier(`Version définitive : ${resultat.nbRetouches} retouche${resultat.nbRetouches > 1 ? 's figées' : ' figée'}, ancien texte retiré et vérifié.`, 'succes', 6000);
+    if (!problemes.length) {
+      const mises = resultat.corrections.length
+        ? ` ${resultat.corrections.length} élément${resultat.corrections.length > 1 ? 's' : ''} mis à jour ou supprimé${resultat.corrections.length > 1 ? 's' : ''} (${resultat.corrections.map((c) => c.lieu).join(', ')}).` : '';
+      notifier(`Version définitive : ${resultat.nbRetouches} retouche${resultat.nbRetouches > 1 ? 's figées' : ' figée'}, ancien texte retiré et vérifié.${mises}`, 'succes', 8000);
     }
   } catch (erreur) {
     signalerErreur(erreur, 'Version définitive impossible');

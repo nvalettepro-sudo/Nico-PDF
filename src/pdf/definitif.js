@@ -1,18 +1,27 @@
 // « Enregistrer en version définitive » : fige les retouches et retire réellement
 // l'ancien texte qui se trouvait sous chaque recouvrement.
-// Le résultat est vérifié : on relit le fichier produit pour s'assurer qu'il ne reste
-// plus de texte d'origine dans les zones retouchées.
+// 1. effacement des lettres sous chaque recouvrement (effacer-texte.js) ;
+// 2. nettoyage du reste du fichier (nettoyage.js) : signets, métadonnées et vignettes qui contiennent
+//    l'ancien texte, puis objets orphelins (anciens flux de page, ancienne mémoire des retouches) ;
+// 3. vérification sur le fichier PRODUIT, relu : plus d'objet orphelin, plus d'ancien texte dans les zones
+//    des pages, et signalement de ce qui reste ailleurs (commentaires, texte alternatif…).
 import { ouvrirAvecPdfLib } from './pages.js';
 import { lireRetouches, ecrireRetouches, fluxDesRetouches, effacerDessinRetouche } from './retouches.js';
 import { effacerTexteSousZones, dansZone } from './effacer-texte.js';
 import { chargerPdf } from './loader.js';
 import { rectangleCaracteres } from './search.js';
+import {
+  motifsAncienTexte, corrigerAutresEmplacements, analyserAutresEmplacements, supprimerObjetsOrphelins, trouverOrphelins,
+} from './nettoyage.js';
 
 /**
  * Crée la version définitive d'un PDF.
  * @param {Uint8Array} octets document modifiable (avec ses retouches mémorisées)
  * @returns {Promise<{ octets: Uint8Array, nbRetouches: number, lettres: number,
- *   restes: Array<{page: number, texte: string}>, explications: string[] }>}
+ *   restes: Array<{page: number, texte: string}>, explications: string[],
+ *   corrections: Array<{lieu: string, avant: string, apres: string}>,
+ *   ailleurs: Array<{lieu: string, texte: string}>,
+ *   orphelinsSupprimes: number, orphelinsRestants: number }>}
  */
 export async function creerVersionDefinitive(octets) {
   const doc = await ouvrirAvecPdfLib(octets);
@@ -37,11 +46,21 @@ export async function creerVersionDefinitive(octets) {
 
   // 2. Les retouches deviennent définitives : on retire leur mémoire du fichier
   ecrireRetouches(doc, []);
+
+  // 3. Nettoyage du reste du fichier : signets, métadonnées, vignettes, puis objets devenus inutiles
+  //    (l'ancien flux de chaque page effacée et l'ancienne mémoire des retouches y restaient sinon)
+  const motifs = motifsAncienTexte(retouches);
+  const corrections = corrigerAutresEmplacements(doc, motifs, [...parPage.keys()]);
+  const orphelinsSupprimes = supprimerObjetsOrphelins(doc);
   const definitif = await doc.save();
 
-  // 3. Vérification : sans les dessins des retouches, les zones ne doivent plus contenir de texte
-  for (const r of retouches) effacerDessinRetouche(doc, r);
-  const controle = await doc.save();
+  // 4. Vérification sur le fichier produit, relu tel qu'il sera enregistré
+  const relu = await ouvrirAvecPdfLib(definitif);
+  const orphelinsRestants = trouverOrphelins(relu).length;
+  const ailleurs = analyserAutresEmplacements(relu, motifs);
+  // Sans les dessins des retouches, les zones des pages ne doivent plus contenir de texte
+  for (const r of retouches) effacerDessinRetouche(relu, r);
+  const controle = await relu.save();
   const restes = await texteRestantDansZones(controle, parPage);
 
   return {
@@ -50,6 +69,10 @@ export async function creerVersionDefinitive(octets) {
     lettres,
     restes,
     explications: restes.length ? [...explications] : [],
+    corrections,
+    ailleurs,
+    orphelinsSupprimes,
+    orphelinsRestants,
   };
 }
 

@@ -84,7 +84,7 @@ export const FONCTIONS = [
     elements: [
       'Enregistrer (modifiable) : sur le fichier d\'origine (Chrome, Edge) ou téléchargement ; les retouches restent modifiables',
       'Enregistrer sous',
-      'Enregistrer en version définitive : retouches figées et ancien texte réellement retiré (texte toujours sélectionnable)',
+      'Enregistrer en version définitive : retouches figées et ancien texte réellement retiré du fichier (pages, signets, titre, métadonnées, vignettes, données inutiles), avec vérification du fichier produit',
       'Annuler / rétablir les 10 dernières modifications (Ctrl+Z, Ctrl+Y) ; 5 sur iPhone / iPad',
     ],
   },
@@ -92,7 +92,7 @@ export const FONCTIONS = [
     theme: 'Confidentialité',
     elements: [
       'Aucun envoi : vos PDF sont lus et modifiés uniquement sur votre appareil',
-      'Verrou réseau : le navigateur bloque toute connexion vers un autre site que celui de Nico PDF',
+      'Verrou réseau : le navigateur bloque les requêtes réseau vers un autre site que celui de Nico PDF',
       'Rappel avant d\'enregistrer un fichier modifiable qui contient encore l\'ancien texte des retouches',
     ],
   },
@@ -109,6 +109,17 @@ export const FONCTIONS = [
 
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
+  {
+    version: '1.6.3',
+    date: '2026-12-06',
+    modifications: [
+      'Sécurité : la version définitive supprime désormais du fichier les données devenues inutiles (l\'ancien texte des pages et l\'ancienne mémoire des retouches y restaient, compressés mais récupérables)',
+      'Signets et titre du document qui contiennent l\'ancien texte mis à jour ; métadonnées XMP concernées et vignettes de pages supprimées',
+      'Vérification faite sur le fichier réellement produit : elle signale aussi ce qui reste (sujet, mots-clés, commentaires, texte alternatif…)',
+      'Texte du verrou réseau corrigé : il bloque les requêtes, pas une redirection de la page',
+      'Une retouche mal formée ne bloque plus les autres',
+    ],
+  },
   {
     version: '1.6.2',
     date: '2026-12-04',
@@ -134,15 +145,6 @@ export const HISTORIQUE = [
       'Gestes tactiles : pincer pour zoomer, double toucher, balayage de page, lecture plein écran',
       'Enregistrement via la feuille « Partager » d\'iOS ; application installable sur l\'écran d\'accueil et utilisable hors connexion',
       'Mémoire adaptée aux appareils mobiles ; pages de formats mixtes recentrées à l\'écran',
-    ],
-  },
-  {
-    version: '1.5.0',
-    date: '2026-11-27',
-    modifications: [
-      'Mini-barre au-dessus du texte sélectionné : surligner en un clic, souligner, barrer, commenter, copier',
-      'Surlignage continu (case de la mini-barre) avec bandeau et curseur surligneur ; Alt + sélection pour un surlignage immédiat',
-      'Poignées pour allonger ou raccourcir un surlignage par ses deux bouts, ou redimensionner une zone',
     ],
   },
 ];

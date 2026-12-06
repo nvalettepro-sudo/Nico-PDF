@@ -5,7 +5,7 @@
 Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur : Chrome ou Edge sur ordinateur, Safari sur iPhone et iPad.
 Usage personnel. **Les PDF ne quittent jamais l'ordinateur** : aucun serveur, aucun suivi.
 
-**Version actuelle : 1.6.2** — le détail (liste des fonctions, historique des 4 dernières versions)
+**Version actuelle : 1.6.3** — le détail (liste des fonctions, historique des 4 dernières versions)
 est dans l'application : bouton **ⓘ À propos**, en haut à droite.
 Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE.md`).
 
@@ -59,7 +59,13 @@ en plein écran, **fonctionne hors connexion**, et Safari ne supprime plus ses r
 | Enregistrement | Ce qu'il fait | Quand l'utiliser |
 | --- | --- | --- |
 | **Enregistrer** (Ctrl+S) — *modifiable* | Les retouches sont mémorisées dans le fichier : en le rouvrant, un clic sur une retouche permet de la corriger, la déplacer ou la supprimer. L'ancien texte reste caché dessous. | Pendant le travail |
-| **Enregistrer en version définitive** | Crée « … (définitif).pdf » : l'ancien texte est **réellement retiré** (vérifié automatiquement), les retouches sont figées. Le texte reste sélectionnable. Le fichier modifiable est conservé. | Avant d'envoyer le document |
+| **Enregistrer en version définitive** | Crée « … (définitif).pdf » : l'ancien texte est **réellement retiré** du fichier, les retouches sont figées. Le texte reste sélectionnable. Le fichier modifiable est conservé. | Avant d'envoyer le document |
+
+Ce que fait la version définitive, dans l'ordre :
+1. efface les lettres d'origine sous chaque retouche ;
+2. met à jour les **signets** et le **titre** du document s'ils contiennent tel quel l'ancien texte, supprime les **métadonnées XMP** concernées et les **vignettes** des pages retouchées ;
+3. supprime du fichier les **données devenues inutiles** (sans cela, l'ancien texte de la page et l'ancienne mémoire des retouches y restaient, compressés mais récupérables) ;
+4. **relit le fichier produit** et signale ce qui reste : texte encore présent dans une page, sujet, mots-clés, commentaires, texte alternatif…
 
 ## Confidentialité et sécurité
 
@@ -67,7 +73,7 @@ en plein écran, **fonctionne hors connexion**, et Safari ne supprime plus ses r
 | --- | --- |
 | Mes PDF sont-ils envoyés quelque part ? | **Non.** Ils sont lus et modifiés dans le navigateur, sur l'appareil. Le code ne contient aucun envoi de données. |
 | GitHub voit-il mes fichiers ? | **Non.** GitHub héberge seulement le code de l'application (public) ; il voit les visites du site (adresse IP), pas les PDF. |
-| Et si le code était un jour modifié ? | Un **verrou réseau** (Content-Security-Policy) fait bloquer par le navigateur toute connexion vers un autre site. |
+| Et si le code était un jour modifié ? | Un **verrou réseau** (Content-Security-Policy) fait bloquer par le navigateur les **requêtes réseau** de la page vers un autre site. Il ne couvre pas une redirection de la page elle-même : la vraie protection est la sécurité du compte GitHub (double authentification). |
 | Que garde l'appareil ? | Des réglages (thème, couleurs de surlignage) et une copie de l'application pour le hors connexion. Aucun PDF. |
 | Puis-je envoyer un fichier retouché ? | Oui, mais **la version définitive** : le fichier modifiable garde l'ancien texte et la mémoire des retouches. Un rappel s'affiche avant d'enregistrer. |
 
@@ -80,7 +86,9 @@ pour des documents sensibles sur ordinateur, un profil de navigateur sans extens
   Une lettre absente de la police d'origine est signalée ; il faut alors choisir une police proche (Helvetica, Times ou Courier).
 - **Aperçu** pendant la saisie : approximatif ; le rendu exact apparaît après « Appliquer » (Ctrl+Z possible).
 - **Version définitive** : le texte placé dans des blocs imbriqués (fréquent dans certains exports de plans)
-  ou dans des polices à encodage rare peut ne pas être retiré. Nico PDF le signale avant d'enregistrer.
+  ou dans des polices à encodage rare peut ne pas être retiré. Sujet, mots-clés, commentaires, texte alternatif et champs
+  de formulaire ne sont pas modifiés. Nico PDF signale tout cela avant d'enregistrer (et laisse annuler).
+  ⚠️ Non vérifié : le texte de remplacement (« ActualText ») que certains PDF balisés ajoutent à leurs paragraphes.
 - **Retouches faites avant la version 1.2** : elles ne peuvent pas être reprises.
 - **PDF protégés par mot de passe** : lecture seule.
 - **Enregistrer sur le fichier d'origine** : Chrome et Edge uniquement ; ailleurs, le fichier est téléchargé.
@@ -146,13 +154,14 @@ Une fois la page chargée, l'application fonctionne sans Internet tant que l'ong
 
 ## Tester
 
-- Fichiers de test : `tests/fixtures/` (texte simple, document avec signets, scan).
+- Fichiers de test : `tests/fixtures/` (texte simple, document avec signets, scan, `confidentiel.pdf` : le même nom dans le texte, un signet, les métadonnées et un commentaire).
 - Checklists de tests manuels :
   - [`tests/checklist-v1.md`](tests/checklist-v1.md) : lecteur, pages, retouche ;
   - [`tests/checklist-v1.2.md`](tests/checklist-v1.2.md) : retouches modifiables, version définitive ;
   - [`tests/checklist-v1.3.md`](tests/checklist-v1.3.md) : police d'origine.
   - [`tests/checklist-surlignage.md`](tests/checklist-surlignage.md) : surlignage, commentaires, palette « Modifs » ;
-  - [`tests/checklist-v1.6-iphone-ipad.md`](tests/checklist-v1.6-iphone-ipad.md) : iPhone et iPad.
+  - [`tests/checklist-v1.6-iphone-ipad.md`](tests/checklist-v1.6-iphone-ipad.md) : iPhone et iPad ;
+  - [`tests/checklist-v1.6.3-definitif.md`](tests/checklist-v1.6.3-definitif.md) : version définitive (fichier `confidentiel.pdf`).
 - Pour recréer les fichiers de test : `npm run creer-fixtures` (nécessite Playwright pour le scan).
 
 ## Organisation du code
@@ -174,6 +183,7 @@ src/modifications.js     inventaire des modifications du document + corbeille
 src/pdf/retouches.js     mémoire des retouches dans le fichier (reprise plus tard)
 src/pdf/effacer-texte.js effacement réel de l'ancien texte (version définitive)
 src/pdf/definitif.js     création et vérification de la version définitive
+src/pdf/nettoyage.js     nettoyage du fichier : objets inutiles, signets, métadonnées, vignettes
 src/pdf/police-origine.js réutilisation de la police d'origine du PDF
 src/pdf/save.js          fichiers : ouvrir, enregistrer, télécharger
 src/pdf/gestes.js        gestes tactiles (pincer, double toucher, balayer)
