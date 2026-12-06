@@ -30,7 +30,8 @@ export function afficherAPropos() {
       <ul class="limites">
         <li><strong>Vos PDF restent sur votre appareil</strong> : ils sont lus et modifiés dans le navigateur ;
           GitHub héberge seulement le code de l'application, jamais vos fichiers.</li>
-        <li><strong>Verrou réseau</strong> : le navigateur interdit à Nico PDF toute connexion vers un autre site.</li>
+        <li><strong>Verrou réseau</strong> : le navigateur bloque les requêtes réseau de Nico PDF vers un autre site. Il ne couvre pas
+          une redirection de la page elle-même : le compte GitHub qui publie le site doit donc rester protégé (double authentification).</li>
         <li><strong>Fichier modifiable</strong> : il garde l'ancien texte sous les retouches et la mémoire des retouches.
           Pour envoyer un document retouché, utilisez <strong>« Enregistrer en version définitive »</strong>.</li>
       </ul>
@@ -49,8 +50,10 @@ export function afficherAPropos() {
       <ul class="limites">
         <li><strong>Retouche du texte par recouvrement</strong> : dans le fichier modifiable (Ctrl+S), l'ancien texte
           est caché sous un rectangle mais <strong>reste dans le fichier</strong> (il peut encore être copié ou trouvé par une recherche).
-          <strong>« Enregistrer en version définitive »</strong> le retire réellement et le vérifie ; s'il n'y arrive pas
-          (texte dans un bloc imbriqué, police rare), il le signale avant d'enregistrer.
+          <strong>« Enregistrer en version définitive »</strong> le retire réellement : dans les pages, dans les signets et le titre
+          du document quand il s'y trouve tel quel, et dans les données devenues inutiles du fichier. Il vérifie ensuite le fichier produit.
+          Sujet, mots-clés, commentaires et texte alternatif ne sont pas modifiés : s'ils contiennent l'ancien texte, il le signale
+          avant d'enregistrer, de même qu'un texte dans un bloc imbriqué ou une police rare.
           Ce n'est pas un outil de caviardage certifié.</li>
         <li><strong>Version définitive</strong> : elle ne se « déverrouille » pas ; gardez le fichier modifiable
           pour pouvoir reprendre les retouches. Seules les retouches faites avec Nico PDF 1.2 ou plus récent sont reprises.</li>
