@@ -2,7 +2,11 @@
 //   1. texte-simple.pdf   : 2 pages de texte, comme un document Word simple
 //   2. signets.pdf        : 12 pages avec des signets en arborescence
 //   3. scan.pdf           : 2 pages « scannées » (images, aucun texte sélectionnable)
+//   4. confidentiel.pdf   : 1 page dont le texte « Dupont » apparaît aussi dans un signet, les métadonnées
+//                           (titre, sujet, mots-clés, XMP), un commentaire et une vignette de page
+//                           (pour tester la version définitive)
 // Les fichiers sont déjà fournis dans le dépôt ; ce script sert seulement à les recréer.
+// Pour n'en recréer qu'un : node scripts/creer-fixtures.mjs confidentiel
 // Le PDF scanné nécessite Playwright (navigateur automatisé), utilisé pour dessiner l'image.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -170,11 +174,52 @@ async function scan() {
   return doc.save();
 }
 
-const fichiers = [
-  ['texte-simple.pdf', await texteSimple()],
-  ['signets.pdf', await signets()],
-  ['scan.pdf', await scan()],
-];
+// ---------- 4. Document « confidentiel » : le même texte à plusieurs endroits ----------
+async function confidentiel() {
+  const doc = await PDFDocument.create();
+  doc.setTitle('Contrat Dupont SA');
+  doc.setSubject('Dossier Dupont');
+  doc.setKeywords(['dupont', 'bordeaux']);
+  doc.setAuthor('Cabinet Martin');
+  const normal = await doc.embedFont(StandardFonts.Helvetica);
+  const gras = await doc.embedFont(StandardFonts.HelveticaBold);
+  const page = doc.addPage([595.28, 841.89]);
+  page.drawText('Contrat Dupont SA', { x: 60, y: 780, size: 20, font: gras });
+  page.drawText('Client Dupont SA', { x: 60, y: 740, size: 14, font: gras });
+  page.drawText('Adresse : 12 rue des Lilas, Bordeaux.', { x: 60, y: 700, size: 11, font: normal });
+  page.drawText('Interlocuteur : M. Dupont, directeur.', { x: 60, y: 680, size: 11, font: normal });
+  page.drawText('Montant : 48 000 euros HT.', { x: 60, y: 660, size: 11, font: normal });
+  // Signet : « Client Dupont SA »
+  const racine = doc.context.nextRef();
+  const [signet] = creerSignets(doc, racine, [{ titre: 'Client Dupont SA', page: 1 }], [page]);
+  doc.context.assign(racine, doc.context.obj({ Type: 'Outlines', First: signet, Last: signet, Count: PDFNumber.of(1) }));
+  doc.catalog.set(PDFName.of('Outlines'), racine);
+  // Commentaire (annotation de type « note »)
+  const note = doc.context.register(doc.context.obj({
+    Type: 'Annot', Subtype: 'Text', Rect: [450, 770, 470, 790], Contents: PDFHexString.fromText('Vérifier le nom Dupont'), T: PDFHexString.fromText('Relecteur'),
+  }));
+  page.node.set(PDFName.of('Annots'), doc.context.obj([note]));
+  // Métadonnées XMP (non compressées, pour qu'on puisse les retrouver facilement)
+  const xmp = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Contrat Dupont SA</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`;
+  doc.catalog.set(PDFName.of('Metadata'), doc.context.register(doc.context.stream(xmp, { Type: 'Metadata', Subtype: 'XML' })));
+  // Vignette de la page (image 1 pixel : suffit pour vérifier qu'elle est supprimée)
+  const png = await doc.embedPng('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+  page.node.set(PDFName.of('Thumb'), png.ref);
+  return doc.save();
+}
+
+const demandes = process.argv.slice(2);
+const fabriques = {
+  'texte-simple.pdf': texteSimple,
+  'signets.pdf': signets,
+  'scan.pdf': scan,
+  'confidentiel.pdf': confidentiel,
+};
+const fichiers = [];
+for (const [nom, fabrique] of Object.entries(fabriques)) {
+  if (demandes.length && !demandes.some((d) => nom.startsWith(d))) continue;
+  fichiers.push([nom, await fabrique()]);
+}
 for (const [nom, octets] of fichiers) {
   if (!octets) continue;
   writeFileSync(join(dossier, nom), octets);
