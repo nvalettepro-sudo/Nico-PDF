@@ -1,18 +1,52 @@
 // Page « À propos » : ce que fait l'application et ses limites, dites franchement.
-import { ouvrirDialogue } from './dialogues.js';
+import { ouvrirDialogue, confirmer } from './dialogues.js';
 import { accesFichiersDisponible } from '../pdf/save.js';
 import { VERSION, FONCTIONS, HISTORIQUE } from '../version.js';
+import { miseAJourDisponible, verifierMiseAJour, reinstallerCopieLocale } from '../mise-a-jour.js';
+
+const MESSAGES_MAJ = {
+  'a-jour': `Vous utilisez la dernière version (v${VERSION}).`,
+  nouvelle: 'Une nouvelle version est en cours d\'installation : Nico PDF va proposer de se recharger dans un instant.',
+  echec: 'Impossible de vérifier : pas de connexion, ou site momentanément injoignable.',
+  indisponible: 'La mise à jour automatique n\'est pas active ici (le mode hors connexion n\'est pas installé sur cette page).',
+  recent: 'Vérification déjà faite à l\'instant. Vous utilisez la version v' + VERSION + ' ou une version en cours d\'installation.',
+};
 
 /** Date au format français : « 14 novembre 2026 ». */
 function dateFr(iso) {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+/** Section « Mise à jour » : bouton de vérification et, en dernier recours, réinstallation de la copie locale. */
+function sectionMiseAJour() {
+  const section = document.createElement('div');
+  section.innerHTML = `
+    <h3>Mise à jour</h3>
+    <p>Version installée : <strong>v${VERSION}</strong>. Nico PDF cherche tout seul une nouvelle version à chaque ouverture.</p>
+    <p>
+      <button type="button" class="btn" data-maj="verifier">Rechercher une mise à jour</button>
+      <button type="button" class="btn" data-maj="reinstaller">Réinstaller la copie locale</button>
+    </p>
+    <p class="discret" data-maj="etat" role="status"></p>
+    <p class="discret">« Réinstaller » supprime la copie de l'application gardée sur l'appareil et la recharge depuis Internet.
+    À utiliser si l'application semble bloquée sur une ancienne version ; vos réglages et vos fichiers ne sont pas touchés.</p>`;
+  const etat = section.querySelector('[data-maj="etat"]');
+  section.querySelector('[data-maj="verifier"]').addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    etat.textContent = 'Vérification…';
+    etat.textContent = MESSAGES_MAJ[await verifierMiseAJour({ force: true })];
+    e.target.disabled = false;
+  });
+  section.querySelector('[data-maj="reinstaller"]').addEventListener('click', async () => {
+    if (await confirmer('Réinstaller la copie locale', 'L\'application va se recharger depuis Internet. Le document ouvert sera fermé : enregistrez-le d\'abord.',
+      { libelle: 'Réinstaller' })) reinstallerCopieLocale();
+  });
+  return section;
+}
+
 export function afficherAPropos() {
-  return ouvrirDialogue({
-    titre: `À propos de Nico PDF — v${VERSION}`,
-    classe: 'large',
-    contenu: `
+  const racine = document.createElement('div');
+  racine.innerHTML = `
       <p><strong>Nico PDF</strong> lit et retouche vos PDF directement dans le navigateur.
       <strong>Vos fichiers ne quittent jamais votre ordinateur</strong> : aucun envoi vers un serveur, aucun outil de suivi.</p>
       <p class="version-actuelle">Version <strong>${VERSION}</strong></p>
@@ -83,6 +117,12 @@ export function afficherAPropos() {
             <ul>${v.modifications.map((m) => `<li>${m}</li>`).join('')}</ul>
           </li>`).join('')}
       </ol>
-      <p class="discret">Affichage par PDF.js (Mozilla), modifications par pdf-lib.</p>`,
+      <p class="discret">Affichage par PDF.js (Mozilla), modifications par pdf-lib.</p>`;
+  // Les boutons de mise à jour n'ont de sens que si le mode hors connexion est actif (version publiée)
+  if (miseAJourDisponible()) racine.querySelector('h3').before(sectionMiseAJour());
+  return ouvrirDialogue({
+    titre: `À propos de Nico PDF — v${VERSION}`,
+    classe: 'large',
+    contenu: racine,
   });
 }
