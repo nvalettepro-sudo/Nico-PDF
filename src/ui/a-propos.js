@@ -69,6 +69,9 @@ export function afficherAPropos() {
         <li><strong>iPhone et iPad</strong> : le fichier d'origine ne peut pas être remplacé ; « Enregistrer » ouvre la feuille
           « Partager » (choisir « Enregistrer dans Fichiers »). Ajoutez Nico PDF à l'écran d'accueil (Safari : Partager →
           « Sur l'écran d'accueil ») pour l'utiliser hors connexion et garder vos réglages.</li>
+        <li><strong>Outils sur iPhone / iPad</strong> : le surlignage et la retouche ouvrent une palette en bas de l'écran ;
+          le bouton <strong>✕</strong> revient à la lecture. Le surlignage continu n'est pas remis en route tout seul à l'ouverture
+          d'un document (c'est le cas sur ordinateur).</li>
         <li><strong>Hors périmètre</strong> : formulaires, caviardage, comparaison de versions.</li>
       </ul>
 

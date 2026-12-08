@@ -35,7 +35,11 @@
 - [ ] **Outils → Retouche** : la feuille de retouche apparaît en bas ; toucher un mot → le formulaire s'ouvre.
 - [ ] Le clavier s'ouvre : la feuille remonte **au-dessus du clavier**, le champ reste visible.
 - [ ] **Appliquer** : la correction est faite ; tirer la poignée vers le bas réduit la feuille.
-- [ ] **Outils → Surligner** : surligner un passage au doigt.
+- [ ] **Outils → Surligner** : la palette s'ouvre avec une poignée grise et un bouton **✕** en haut à droite ; appui long sur un mot = surligné.
+- [ ] Bouton **✕** : retour à la lecture, la palette se ferme.
+- [ ] Fermer l'application puis ouvrir un autre PDF : la palette de surlignage **ne s'ouvre pas** toute seule ; un toucher sur la page masque / affiche les barres.
+- [ ] Menu **⋯ → Affichage** : « Double page » n'est pas proposé sur iPhone.
+- [ ] À la **première** ouverture d'un document, une astuce s'affiche quelques secondes (pas aux ouvertures suivantes).
 
 ## 5. Enregistrer (iPhone et iPad)
 
