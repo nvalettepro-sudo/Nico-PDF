@@ -60,3 +60,12 @@
 
 - [ ] Ouvrir un gros PDF (plan, 50 pages ou plus) et le parcourir rapidement : pas de rechargement brutal de la page.
 - [ ] Si Safari recharge la page (« Un problème est survenu… ») : noter le fichier (taille, nombre de pages) et me le signaler.
+
+## 8. Mises à jour (à partir de la version 1.6.5)
+
+- [ ] **ⓘ** : le titre indique la version installée ; la section **Mise à jour** propose « Rechercher une mise à jour » et « Réinstaller la copie locale ».
+- [ ] « Rechercher une mise à jour » : le message indique soit « dernière version », soit « nouvelle version en cours d'installation ».
+- [ ] Après la publication d'une nouvelle version : fermer puis rouvrir l'application. Sans document ouvert, elle se recharge toute seule
+      (message « Nouvelle version installée »). Avec un document ouvert, une fenêtre propose « Plus tard » ou « Recharger maintenant ».
+- [ ] Mode avion : l'application s'ouvre et affiche un PDF choisi dans Fichiers.
+- [ ] Une application installée AVANT la 1.6.5 doit être supprimée puis réinstallée depuis Safari une seule fois (voir le README).
