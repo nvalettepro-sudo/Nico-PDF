@@ -8,6 +8,7 @@ import { etat, on } from '../state.js';
 import { disposition } from './disposition.js';
 import { definirModeZoom } from '../pdf/render.js';
 import { icone, placerIcones } from './icones.js';
+import { notifier } from './dialogues.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -37,6 +38,8 @@ export function fermerFeuilles() {
  * toucher = basculer.
  */
 function ajouterPoignee(feuille, { surFermeture }) {
+  // Idempotent : un outil qui remplit son panneau efface la poignée, on la remet à chaque fois
+  if (feuille.querySelector(':scope > .poignee-feuille')) return;
   const poignee = document.createElement('div');
   poignee.className = 'poignee-feuille';
   poignee.setAttribute('role', 'button');
@@ -121,6 +124,10 @@ function majMenu(feuille) {
   feuille.querySelectorAll('[data-seulement]').forEach((section) => {
     section.hidden = section.dataset.seulement !== disposition();
   });
+  // Sur iPhone, deux pages côte à côte sont illisibles : ce mode n'est pas proposé
+  feuille.querySelectorAll('.element-menu[data-mode="double"]').forEach((bouton) => {
+    bouton.hidden = disposition() === 'compacte';
+  });
 }
 
 function choisirMode(mode) {
@@ -195,6 +202,22 @@ function construireMenus() {
   });
 }
 
+// ---------- Astuce affichée une seule fois sur iPhone ----------
+
+const CLE_ASTUCE = 'nicopdf.astuce-iphone';
+
+/** Rappelle les gestes de base à la première ouverture d'un document sur iPhone. */
+function montrerAstuce() {
+  if (disposition() !== 'compacte') return;
+  try {
+    if (localStorage.getItem(CLE_ASTUCE)) return;
+    localStorage.setItem(CLE_ASTUCE, '1');
+  } catch {
+    return; // stockage indisponible : pas d'astuce répétée à chaque ouverture
+  }
+  notifier('Astuce : touchez « Pages » pour choisir une page, pincez pour zoomer.', 'info', 7000);
+}
+
 // ---------- Initialisation ----------
 
 export function initInterfaceTactile() {
@@ -226,9 +249,28 @@ export function initInterfaceTactile() {
   // Panneau droit (retouche, surlignage) : feuille qui se réduit au lieu de se fermer
   const panneauDroit = $('panneau-droit');
   panneauDroit.classList.add('feuille', 'feuille-outil');
-  ajouterPoignee(panneauDroit, { surFermeture: () => panneauDroit.classList.add('reduite') });
+  // Poignée de glissement et bouton ✕ « Terminer » : à remettre chaque fois que le panneau est reconstruit
+  const equiper = () => {
+    ajouterPoignee(panneauDroit, { surFermeture: () => panneauDroit.classList.add('reduite') });
+    const contenu = panneauDroit.querySelector('.retouche, .panneau-surlignage');
+    const fermer = panneauDroit.querySelector(':scope > .fermer-outil');
+    if (contenu && !fermer) {
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'fermer-outil btn-icone';
+      bouton.title = 'Terminer et revenir à la lecture';
+      bouton.setAttribute('aria-label', 'Terminer et revenir à la lecture');
+      bouton.innerHTML = icone('fermer');
+      bouton.addEventListener('click', () => $('outil-selection').click());
+      panneauDroit.prepend(bouton);
+    } else if (!contenu && fermer) {
+      fermer.remove();
+    }
+  };
+  equiper();
   // Dès qu'un formulaire s'affiche (texte touché), la feuille se déplie
   new MutationObserver(() => {
+    equiper();
     if (panneauDroit.querySelector('form:not([hidden])')) panneauDroit.classList.remove('reduite');
   }).observe(panneauDroit, { subtree: true, attributes: true, attributeFilter: ['hidden'], childList: true });
 
@@ -243,10 +285,19 @@ export function initInterfaceTactile() {
     if (document.querySelector('.feuille.ouverte')) return fermerFeuilles();
     document.body.classList.toggle('immersif');
   });
-  on('document', () => document.body.classList.remove('immersif'));
+  // Sur iPhone, on revient au défilement continu si le mode « double page » était actif (rotation, fenêtre redimensionnée)
+  const eviterDoublePage = () => {
+    if (disposition() === 'compacte' && etat.modeAffichage === 'double') choisirMode('continu');
+  };
+  on('document', ({ nouveau }) => {
+    document.body.classList.remove('immersif');
+    eviterDoublePage();
+    if (nouveau) montrerAstuce();
+  });
   on('disposition', () => {
     fermerFeuilles();
     document.body.classList.remove('immersif');
+    eviterDoublePage();
   });
 
   // La barre de recherche et les dialogues font sortir du plein écran
