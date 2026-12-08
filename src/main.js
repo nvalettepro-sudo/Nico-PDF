@@ -21,7 +21,8 @@ import { initSurlignage } from './ui/outil-surlignage.js';
 import { initPalette } from './ui/palette-modifications.js';
 import { initBarreSelection } from './ui/barre-selection.js';
 import { initPoignees } from './ui/poignees.js';
-import { signalerErreur, notifier } from './ui/dialogues.js';
+import { signalerErreur } from './ui/dialogues.js';
+import { initMiseAJour } from './mise-a-jour.js';
 import { initDisposition } from './ui/disposition.js';
 import { initInterfaceTactile } from './ui/interface-tactile.js';
 import { initBarreAdaptative } from './ui/barre-adaptative.js';
@@ -102,18 +103,5 @@ function estUnPdf(octets) {
   return String.fromCharCode(...octets.slice(0, 1024)).includes('%PDF');
 }
 
-/**
- * Application installable (écran d'accueil iPhone / iPad) : enregistre le service worker
- * qui garde une copie de l'application pour le hors connexion (version publiée seulement).
- */
-function activerHorsConnexion() {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  const dejaControle = Boolean(navigator.serviceWorker.controller);
-  navigator.serviceWorker.register('./sw.js').catch((erreur) => console.warn('Hors connexion indisponible', erreur));
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (dejaControle) notifier('Nouvelle version de Nico PDF installée : rechargez la page pour l\'utiliser.', 'info', 8000);
-  });
-}
-
 demarrer();
-activerHorsConnexion();
+initMiseAJour();

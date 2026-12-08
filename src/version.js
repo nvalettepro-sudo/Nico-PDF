@@ -103,13 +103,23 @@ export const FONCTIONS = [
       'Gestes : pincer pour zoomer, double toucher, balayer en mode page simple, toucher pour la lecture plein écran (iPhone)',
       'Bouton ✕ pour quitter un outil (surlignage, retouche) et poignée pour réduire sa palette ; astuce affichée à la première ouverture',
       'Enregistrer via « Partager → Enregistrer dans Fichiers »',
-      'Installable sur l\'écran d\'accueil, fonctionne hors connexion',
+      'Installable sur l\'écran d\'accueil, fonctionne hors connexion, se met à jour toute seule (bouton de vérification dans ⓘ)',
     ],
   },
 ];
 
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
+  {
+    version: '1.6.5',
+    date: '2026-12-08',
+    modifications: [
+      'Mises à jour : Nico PDF cherche tout seul une nouvelle version à chaque ouverture et au retour au premier plan, puis se recharge (ou le propose si un document est ouvert) ; l\'application installée n\'attendait que le bon vouloir de l\'iPhone',
+      'Bouton « Rechercher une mise à jour » dans ⓘ, et « Réinstaller la copie locale » en dernier recours',
+      'Mode hors connexion réparé : la copie locale pouvait être inutilisable selon les en-têtes du serveur (constaté en test)',
+      'La copie locale est construite depuis Internet, jamais depuis le cache du navigateur',
+    ],
+  },
   {
     version: '1.6.4',
     date: '2026-12-08',
@@ -138,14 +148,6 @@ export const HISTORIQUE = [
       'Correctif : le bouton ⓘ (et thème, inversion des couleurs) sortait de l\'écran quand la fenêtre faisait moins de 1 700 px de large',
       'La barre d\'outils se réduit désormais automatiquement jusqu\'à tenir : icônes seules, puis boutons secondaires dans le menu « ⋯ »',
       'Fenêtre d\'ordinateur très étroite (moins de 960 px) : l\'interface compacte prend le relais',
-    ],
-  },
-  {
-    version: '1.6.1',
-    date: '2026-12-02',
-    modifications: [
-      'Sécurité : verrou réseau (Content-Security-Policy), le navigateur bloque tout envoi vers un autre site, même si le code était modifié',
-      'Rappel avant d\'enregistrer un fichier modifiable avec retouches : l\'ancien texte y reste, utiliser la version définitive pour l\'envoyer',
     ],
   },
 ];

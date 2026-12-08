@@ -7,7 +7,11 @@ const FICHIERS = __FICHIERS__;
 // Installation : copie de tous les fichiers de l'application
 self.addEventListener('install', (evenement) => {
   evenement.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(FICHIERS)).then(() => self.skipWaiting()),
+    // cache « reload » : les fichiers viennent du réseau, jamais du cache du navigateur (GitHub Pages le garde 10 minutes,
+    // ce qui pouvait figer une copie mélangeant ancienne page et nouveaux fichiers)
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(FICHIERS.map((fichier) => new Request(fichier, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -25,7 +29,9 @@ self.addEventListener('fetch', (evenement) => {
   const requete = evenement.request;
   if (requete.method !== 'GET' || new URL(requete.url).origin !== self.location.origin) return;
   evenement.respondWith(
-    caches.match(requete, { ignoreSearch: true }).then((copie) => copie || fetch(requete).catch(() => (
+    // ignoreVary : la copie ne contient que nos propres fichiers. Sans cela, un serveur qui répond « Vary: Origin »
+    // (scripts et feuilles de style « crossorigin ») rendait la copie inutilisable hors connexion.
+    caches.match(requete, { ignoreSearch: true, ignoreVary: true }).then((copie) => copie || fetch(requete).catch(() => (
       requete.mode === 'navigate' ? caches.match('./') : Response.error()
     ))),
   );
