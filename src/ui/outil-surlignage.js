@@ -5,6 +5,7 @@
 // Gère aussi, quel que soit l'outil actif : les repères des commentaires sur les pages,
 // la bulle qui affiche un commentaire au survol, et le clignotement d'un élément retrouvé.
 import { etat, on, emit } from '../state.js';
+import { estTactile } from './disposition.js';
 import {
   positionDansPage, viewportPage, divPage, placerEnPourcentage,
 } from '../pdf/render.js';
@@ -48,7 +49,7 @@ export function initSurlignage(element) {
     else if (outil !== 'selection') choisir(null);
     majClasses();
     majBandeau();
-    // Le surlignage continu est mémorisé : il reprend à la prochaine ouverture d'un document
+    // Le surlignage continu est mémorisé : sur ordinateur, il reprend à la prochaine ouverture d'un document
     try {
       localStorage.setItem(CLE_CONTINU, outil === 'surlignage' ? '1' : '0');
     } catch {
@@ -64,7 +65,9 @@ export function initSurlignage(element) {
     } catch {
       continu = false;
     }
-    if (continu && !etat.lectureSeule && etat.outil !== 'surlignage') choisirOutil('surlignage');
+    // Pas sur iPhone / iPad : un outil qui se réactive tout seul et capte les touchers déroute
+    // (la page semble ne plus répondre, la palette s'ouvre sans raison).
+    if (continu && !estTactile() && !etat.lectureSeule && etat.outil !== 'surlignage') choisirOutil('surlignage');
   });
   on('inventaire', () => {
     if (refAChoisir) {
@@ -260,7 +263,9 @@ function majConsigne() {
   if (!consigne) return;
   consigne.textContent = reglages.type === 'zone'
     ? 'Tracez un rectangle sur la page (utile pour les plans et les scans, sans texte sélectionnable).'
-    : 'Sélectionnez du texte sur la page : il est marqué dès que vous relâchez la souris. Cliquez sur un élément existant pour le commenter.';
+    : (estTactile()
+      ? 'Appuyez longuement sur un mot : il est marqué dès que vous relevez le doigt. Tirez ensuite les poignées pour l\'allonger. Touchez un élément existant pour le commenter. Bouton ✕ : retour à la lecture.'
+      : 'Sélectionnez du texte sur la page : il est marqué dès que vous relâchez la souris. Cliquez sur un élément existant pour le commenter.');
 }
 
 async function enregistrerCommentaire() {

@@ -101,6 +101,7 @@ export const FONCTIONS = [
     elements: [
       'Interface adaptée automatiquement : iPhone (barre en bas, feuilles glissantes), iPad (barre allégée, menu « ⋯ »), ordinateur inchangé',
       'Gestes : pincer pour zoomer, double toucher, balayer en mode page simple, toucher pour la lecture plein écran (iPhone)',
+      'Bouton ✕ pour quitter un outil (surlignage, retouche) et poignée pour réduire sa palette ; astuce affichée à la première ouverture',
       'Enregistrer via « Partager → Enregistrer dans Fichiers »',
       'Installable sur l\'écran d\'accueil, fonctionne hors connexion',
     ],
@@ -109,6 +110,16 @@ export const FONCTIONS = [
 
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
+  {
+    version: '1.6.4',
+    date: '2026-12-08',
+    modifications: [
+      'iPhone / iPad : le surlignage continu ne se réactive plus tout seul à l\'ouverture d\'un document (la palette s\'ouvrait sans raison et la page ne répondait plus au toucher)',
+      'Palettes d\'outils : bouton ✕ pour revenir à la lecture, et poignée de glissement qui n\'était plus affichée',
+      'Bandeau « Surlignage continu » masqué sur iPhone (il était coupé et cachait la barre du bas) ; consignes adaptées au doigt',
+      'Mode « Double page » retiré sur iPhone (pages illisibles) ; astuce affichée à la première ouverture',
+    ],
+  },
   {
     version: '1.6.3',
     date: '2026-12-06',
@@ -135,16 +146,6 @@ export const HISTORIQUE = [
     modifications: [
       'Sécurité : verrou réseau (Content-Security-Policy), le navigateur bloque tout envoi vers un autre site, même si le code était modifié',
       'Rappel avant d\'enregistrer un fichier modifiable avec retouches : l\'ancien texte y reste, utiliser la version définitive pour l\'envoyer',
-    ],
-  },
-  {
-    version: '1.6.0',
-    date: '2026-12-01',
-    modifications: [
-      'iPhone et iPad : interface adaptée automatiquement (barre d\'actions en bas, feuilles glissantes, menus « Outils » et « ⋯ », cibles de 44 points)',
-      'Gestes tactiles : pincer pour zoomer, double toucher, balayage de page, lecture plein écran',
-      'Enregistrement via la feuille « Partager » d\'iOS ; application installable sur l\'écran d\'accueil et utilisable hors connexion',
-      'Mémoire adaptée aux appareils mobiles ; pages de formats mixtes recentrées à l\'écran',
     ],
   },
 ];

@@ -5,7 +5,7 @@
 Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur : Chrome ou Edge sur ordinateur, Safari sur iPhone et iPad.
 Usage personnel. **Les PDF ne quittent jamais l'ordinateur** : aucun serveur, aucun suivi.
 
-**Version actuelle : 1.6.3** — le détail (liste des fonctions, historique des 4 dernières versions)
+**Version actuelle : 1.6.4** — le détail (liste des fonctions, historique des 4 dernières versions)
 est dans l'application : bouton **ⓘ À propos**, en haut à droite.
 Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE.md`).
 
@@ -39,6 +39,12 @@ L'interface s'adapte toute seule à l'écran :
 | **iPhone** (ou iPad en écran partagé étroit) | Barre en bas : **Pages · Chercher · Outils · Enregistrer** ; menu **⋯** en haut à droite ; panneaux en feuilles glissantes (tirer la poignée vers le haut pour agrandir, vers le bas pour fermer) |
 | **iPad** | Disposition de l'ordinateur, allégée : les commandes moins fréquentes (zoom, affichage, thème, version définitive…) sont dans le menu **⋯** |
 | **Ordinateur** | Barre d'outils complète ; si la fenêtre est étroite, elle se réduit toute seule (icônes seules, puis boutons secondaires dans le menu **⋯**) ; sous 960 px, l'interface compacte prend le relais |
+
+**Outils** (Surligner, Retouche…) : ils ouvrent une palette en bas de l'écran. Le bouton **✕** en haut à droite de la palette
+revient à la lecture ; la poignée grise (ou un glissement vers le bas) la réduit. Sur iPhone et iPad, un outil n'est jamais remis
+en route tout seul à l'ouverture d'un document, et le mode « Double page » n'est pas proposé sur iPhone.
+
+**Choisir une page** : touche **Pages** en bas (miniatures et signets), ou numéro de page en haut de l'écran.
 
 **Gestes** : pincer pour zoomer · double toucher pour agrandir / revenir à la largeur · balayer à gauche / droite en mode
 « page simple » · appui long pour sélectionner du texte · sur iPhone, un toucher sur la page masque / affiche les barres.

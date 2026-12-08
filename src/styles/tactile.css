@@ -432,3 +432,30 @@ html.tactile .onglet {
 html.tactile .bascule {
   width: 36px;
 }
+
+/* ---------- Surlignage continu sur écran tactile ---------- */
+
+/* Le bandeau « Surlignage continu » est trop large pour un iPhone et masque la barre du bas :
+   la palette affiche déjà l'outil actif et son bouton ✕ */
+[data-disposition='compacte'] .bandeau-continu {
+  display: none;
+}
+
+html.tactile .bandeau-continu kbd {
+  display: none; /* pas de touche Échap sur un écran tactile */
+}
+
+/* Bouton ✕ « Terminer » des panneaux d'outils (retouche, surlignage) : iPhone seulement */
+.fermer-outil {
+  display: none;
+}
+
+[data-disposition='compacte'] .panneau-droit > .fermer-outil {
+  display: flex;
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  z-index: 2;
+}
