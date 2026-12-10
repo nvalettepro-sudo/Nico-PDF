@@ -9,6 +9,7 @@ import { disposition } from './disposition.js';
 import { definirModeZoom } from '../pdf/render.js';
 import { icone, placerIcones } from './icones.js';
 import { notifier } from './dialogues.js';
+import { VERSION } from '../version.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -79,12 +80,13 @@ function ajouterPoignee(feuille, { surFermeture }) {
  * Construit un menu en feuille. Chaque élément déclenche un bouton existant (cible)
  * ou une action ; son état (grisé, actif) est recopié à l'ouverture.
  */
-function creerMenu(titre, sections) {
+function creerMenu(titre, sections, { version = false } = {}) {
   const feuille = document.createElement('div');
   feuille.className = 'feuille feuille-menu';
   feuille.setAttribute('role', 'dialog');
   feuille.setAttribute('aria-label', titre);
-  feuille.innerHTML = `<h2>${titre}</h2>${sections.map((s) => `
+  // Le numéro de version (menu « Plus ») permet de savoir tout de suite quelle version est installée
+  feuille.innerHTML = `<h2>${titre}${version ? `<span class="version-menu" title="Version installée">v${VERSION}</span>` : ''}</h2>${sections.map((s) => `
     <section${s.seulement ? ` data-seulement="${s.seulement}"` : ''}>
       <h3>${s.titre}</h3>
       <div class="elements-menu">${s.elements.map((el, i) => `
@@ -194,7 +196,7 @@ function construireMenus() {
       titre: 'Aide',
       elements: [{ libelle: 'À propos, fonctions et limites', icone: 'info', cible: 'btn-a-propos' }],
     },
-  ]);
+  ], { version: true });
   // Repère les boutons de mode d'affichage pour afficher le mode actif
   const modes = ['continu', 'simple', 'double'];
   menuPlus.querySelectorAll('section')[2].querySelectorAll('.element-menu').forEach((b, i) => {

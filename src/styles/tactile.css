@@ -307,8 +307,22 @@ body.immersif .barre-basse {
 }
 
 .feuille-menu h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 17px;
   margin: 0 0 4px;
+}
+
+/* Numéro de version, à droite du titre du menu « Plus » */
+.version-menu {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-doux);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .feuille-menu h3 {
