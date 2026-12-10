@@ -111,6 +111,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.6.6',
+    date: '2026-12-10',
+    modifications: [
+      'Le numéro de version s\'affiche dans le menu « ⋯ » (à droite du titre), pour savoir tout de suite quelle version est installée',
+    ],
+  },
+  {
     version: '1.6.5',
     date: '2026-12-08',
     modifications: [
@@ -139,15 +146,6 @@ export const HISTORIQUE = [
       'Vérification faite sur le fichier réellement produit : elle signale aussi ce qui reste (sujet, mots-clés, commentaires, texte alternatif…)',
       'Texte du verrou réseau corrigé : il bloque les requêtes, pas une redirection de la page',
       'Une retouche mal formée ne bloque plus les autres',
-    ],
-  },
-  {
-    version: '1.6.2',
-    date: '2026-12-04',
-    modifications: [
-      'Correctif : le bouton ⓘ (et thème, inversion des couleurs) sortait de l\'écran quand la fenêtre faisait moins de 1 700 px de large',
-      'La barre d\'outils se réduit désormais automatiquement jusqu\'à tenir : icônes seules, puis boutons secondaires dans le menu « ⋯ »',
-      'Fenêtre d\'ordinateur très étroite (moins de 960 px) : l\'interface compacte prend le relais',
     ],
   },
 ];

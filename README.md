@@ -5,7 +5,7 @@
 Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur : Chrome ou Edge sur ordinateur, Safari sur iPhone et iPad.
 Usage personnel. **Les PDF ne quittent jamais l'ordinateur** : aucun serveur, aucun suivi.
 
-**Version actuelle : 1.6.5** — le détail (liste des fonctions, historique des 4 dernières versions)
+**Version actuelle : 1.6.6** — le détail (liste des fonctions, historique des 4 dernières versions)
 est dans l'application : bouton **ⓘ À propos**, en haut à droite.
 Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE.md`).
 
@@ -51,6 +51,8 @@ en route tout seul à l'ouverture d'un document, et le mode « Double page » n'
 
 **Enregistrer** : iOS ne permet pas de remplacer le fichier d'origine. « Enregistrer » ouvre la feuille **Partager** :
 choisir **« Enregistrer dans Fichiers »**.
+
+**Version installée** : elle s'affiche à droite du titre du menu **⋯**, et dans **ⓘ**.
 
 **Mises à jour** : l'application installée cherche toute seule une nouvelle version à chaque ouverture et quand elle revient
 au premier plan. Si aucun document n'est ouvert, elle se recharge toute seule ; sinon elle propose de recharger (sans rien perdre
