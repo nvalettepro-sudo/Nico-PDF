@@ -111,6 +111,15 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.6.7',
+    date: '2026-12-10',
+    modifications: [
+      'iPhone / iPad : correction de l\'ouverture d\'un PDF (le sélecteur de fichiers se refermait sans rien ouvrir, ni message) : le champ de fichier est maintenant permanent dans la page, comme Safari l\'exige',
+      'Messages visibles à chaque étape : « Fichier reçu : … Ouverture… » ou la cause précise de l\'échec',
+      'Choisir deux fois le même fichier, ou annuler puis recommencer, fonctionne',
+    ],
+  },
+  {
     version: '1.6.6',
     date: '2026-12-10',
     modifications: [
@@ -135,17 +144,6 @@ export const HISTORIQUE = [
       'Palettes d\'outils : bouton ✕ pour revenir à la lecture, et poignée de glissement qui n\'était plus affichée',
       'Bandeau « Surlignage continu » masqué sur iPhone (il était coupé et cachait la barre du bas) ; consignes adaptées au doigt',
       'Mode « Double page » retiré sur iPhone (pages illisibles) ; astuce affichée à la première ouverture',
-    ],
-  },
-  {
-    version: '1.6.3',
-    date: '2026-12-06',
-    modifications: [
-      'Sécurité : la version définitive supprime désormais du fichier les données devenues inutiles (l\'ancien texte des pages et l\'ancienne mémoire des retouches y restaient, compressés mais récupérables)',
-      'Signets et titre du document qui contiennent l\'ancien texte mis à jour ; métadonnées XMP concernées et vignettes de pages supprimées',
-      'Vérification faite sur le fichier réellement produit : elle signale aussi ce qui reste (sujet, mots-clés, commentaires, texte alternatif…)',
-      'Texte du verrou réseau corrigé : il bloque les requêtes, pas une redirection de la page',
-      'Une retouche mal formée ne bloque plus les autres',
     ],
   },
 ];
