@@ -15,7 +15,7 @@ export function estAnnulation(erreur) {
  * Demande un fichier PDF à l'utilisateur.
  * @returns {Promise<{octets: Uint8Array, nom: string, poignee: object|null}|null>}
  */
-export async function choisirPdf() {
+export async function choisirPdf({ surReception } = {}) {
   if (accesFichiersDisponible) {
     try {
       const [poignee] = await window.showOpenFilePicker({ types: TYPES_PDF, multiple: false });
@@ -28,17 +28,50 @@ export async function choisirPdf() {
   }
   const fichier = await choisirFichierClassique('application/pdf,.pdf');
   if (!fichier) return null;
+  surReception?.(fichier); // le fichier est arrivé : permet d'afficher un message avant la lecture
   return { octets: new Uint8Array(await fichier.arrayBuffer()), nom: fichier.name, poignee: null };
 }
 
-/** Sélecteur de fichier classique (sans accès en écriture). */
-export function choisirFichierClassique(accept) {
-  return new Promise((resolve) => {
-    const champ = document.createElement('input');
+// Demande de fichier en cours (pour la clore si l'utilisateur en lance une autre sans avoir annulé)
+let demandeEnCours = null;
+
+/**
+ * Champ de fichier PERMANENT, rattaché à la page.
+ * Un champ créé à la volée et jamais ajouté à la page peut être détruit par Safari (iPhone, iPad) pendant que
+ * l'utilisateur parcourt ses fichiers : l'événement « fichier choisi » n'arrive alors jamais, sans aucune erreur.
+ */
+function champFichier() {
+  let champ = document.getElementById('champ-fichier');
+  if (!champ) {
+    champ = document.createElement('input');
     champ.type = 'file';
+    champ.id = 'champ-fichier';
+    champ.className = 'champ-fichier-cache';
+    champ.tabIndex = -1;
+    champ.setAttribute('aria-hidden', 'true');
+    document.body.append(champ);
+  }
+  return champ;
+}
+
+/** Sélecteur de fichier classique (sans accès en écriture). Renvoie le fichier choisi, ou null. */
+export function choisirFichierClassique(accept) {
+  const champ = champFichier();
+  demandeEnCours?.(null); // une demande abandonnée (annulation sans événement) ne reste pas en suspens
+  return new Promise((resolve) => {
+    const terminer = (fichier) => {
+      for (const type of ['change', 'input']) champ.removeEventListener(type, surChoix);
+      champ.removeEventListener('cancel', surAnnulation);
+      if (demandeEnCours === terminer) demandeEnCours = null;
+      resolve(fichier);
+    };
+    const surChoix = () => terminer(champ.files?.[0] ?? null);
+    const surAnnulation = () => terminer(null);
+    demandeEnCours = terminer;
+    champ.value = ''; // choisir deux fois le même fichier doit relancer l'événement
     champ.accept = accept;
-    champ.addEventListener('change', () => resolve(champ.files[0] ?? null));
-    champ.addEventListener('cancel', () => resolve(null));
+    for (const type of ['change', 'input']) champ.addEventListener(type, surChoix); // iOS envoie parfois seulement « input »
+    champ.addEventListener('cancel', surAnnulation);
     champ.click();
   });
 }

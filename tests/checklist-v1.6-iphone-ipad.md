@@ -15,6 +15,11 @@
 
 - [ ] Barre du haut : ouvrir, annuler, rétablir, numéro de page, **⋯**. Barre du bas : **Pages · Chercher · Outils · Enregistrer**.
 - [ ] Bouton ouvrir → l'app **Fichiers** s'ouvre (iCloud, Sur l'iPhone…) → le PDF s'affiche, à la largeur de l'écran.
+- [ ] Un message **« Fichier reçu : nom (taille). Ouverture… »** s'affiche dès que le fichier est choisi, puis le PDF apparaît.
+- [ ] Même chemin depuis le bouton **Choisir un PDF…** de l'écran d'accueil, depuis l'icône dossier et depuis **⋯ → Ouvrir un PDF**.
+- [ ] Ouvrir **deux fois de suite le même PDF** : il s'ouvre à chaque fois.
+- [ ] Ouvrir le sélecteur puis **annuler** : rien ne se passe, aucune erreur ; une nouvelle ouverture fonctionne.
+- [ ] **Si le sélecteur se referme sans message** : noter l'heure et me le signaler (capture d'écran de la vidéo).
 - [ ] **Pages** : feuille avec Miniatures / Signets / Modifs ; tirer la poignée vers le haut = plein écran, vers le bas = fermer.
 - [ ] Toucher une miniature ou un signet : la page s'affiche et la feuille se ferme.
 - [ ] **Outils** : choisir Surligner, Retouche, Capture, Organiser ; Zoom largeur / page entière.

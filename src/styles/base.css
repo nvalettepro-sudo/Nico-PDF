@@ -177,3 +177,14 @@ body.sans-panneau .panneau-gauche {
 body.panneau-large {
   --largeur-panneau: 300px;
 }
+
+/* Champ de fichier permanent (ouverture d'un PDF) : invisible, mais bien présent dans la page */
+.champ-fichier-cache {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

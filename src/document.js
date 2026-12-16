@@ -18,6 +18,13 @@ import {
 
 let operationEnCours = false;
 
+/** Taille d'un fichier en Ko ou en Mo : « 12 Ko », « 3,4 Mo ». */
+function tailleLisible(octets) {
+  return octets < 1048576
+    ? `${Math.max(1, Math.round(octets / 1024))} Ko`
+    : `${(octets / 1048576).toFixed(1).replace('.', ',')} Mo`;
+}
+
 // ---------- Rappel de confidentialité ----------
 // Un fichier *modifiable* garde l'ancien texte sous chaque retouche, et la mémoire des retouches
 // (texte d'origine compris). Avant de l'enregistrer, on le rappelle une fois par document.
@@ -69,7 +76,10 @@ export async function ouvrir(fichier = null) {
     'Le document actuel contient des modifications non enregistrées. Ouvrir un autre fichier les fera perdre.',
     { libelle: 'Ouvrir quand même', danger: true }))) return;
   try {
-    fichier ??= await choisirPdf();
+    // Messages visibles à chaque étape : sur iPhone, un échec silencieux est impossible à comprendre
+    fichier ??= await choisirPdf({
+      surReception: (f) => notifier(`Fichier reçu : ${f.name} (${tailleLisible(f.size)}). Ouverture…`, 'info', 4000),
+    });
     if (!fichier) return;
     document.body.classList.add('chargement');
     const { pdf, chiffre } = await chargerPdf(fichier.octets, demanderMotDePasse);

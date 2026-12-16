@@ -5,7 +5,7 @@
 Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur : Chrome ou Edge sur ordinateur, Safari sur iPhone et iPad.
 Usage personnel. **Les PDF ne quittent jamais l'ordinateur** : aucun serveur, aucun suivi.
 
-**Version actuelle : 1.6.6** — le détail (liste des fonctions, historique des 4 dernières versions)
+**Version actuelle : 1.6.7** — le détail (liste des fonctions, historique des 4 dernières versions)
 est dans l'application : bouton **ⓘ À propos**, en haut à droite.
 Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE.md`).
 
@@ -43,6 +43,9 @@ L'interface s'adapte toute seule à l'écran :
 **Outils** (Surligner, Retouche…) : ils ouvrent une palette en bas de l'écran. Le bouton **✕** en haut à droite de la palette
 revient à la lecture ; la poignée grise (ou un glissement vers le bas) la réduit. Sur iPhone et iPad, un outil n'est jamais remis
 en route tout seul à l'ouverture d'un document, et le mode « Double page » n'est pas proposé sur iPhone.
+
+**Ouvrir un PDF** : bouton **Choisir un PDF…** (ou icône dossier en haut à gauche) → application **Fichiers**. Un message « Fichier reçu : … Ouverture… »
+confirme que le fichier est arrivé ; en cas d'échec, la cause est affichée.
 
 **Choisir une page** : touche **Pages** en bas (miniatures et signets), ou numéro de page en haut de l'écran.
 

@@ -217,7 +217,8 @@ function montrerAstuce() {
   } catch {
     return; // stockage indisponible : pas d'astuce répétée à chaque ouverture
   }
-  notifier('Astuce : touchez « Pages » pour choisir une page, pincez pour zoomer.', 'info', 7000);
+  // Décalée : le message « Fichier reçu » est affiché en même temps à l'ouverture
+  setTimeout(() => notifier('Astuce : touchez « Pages » pour choisir une page, pincez pour zoomer.', 'info', 7000), 4500);
 }
 
 // ---------- Initialisation ----------
