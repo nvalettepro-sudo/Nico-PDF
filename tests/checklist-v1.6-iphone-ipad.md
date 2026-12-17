@@ -67,6 +67,7 @@
 - [ ] Réduire un surlignage à **une seule lettre**, puis le rallonger : les deux poignées restent faciles à attraper (début à gauche du trait, fin à droite).
 - [ ] Toucher à côté d'un surlignage d'une seule lettre : ses poignées réapparaissent.
 - [ ] Sélectionner du texte (appui long) : la mini-barre de couleurs s'affiche **sans être cachée** par le menu iOS (Copier, Chercher, Traduire), tient dans l'écran et ses boutons se touchent facilement.
+- [ ] **Ouvrir un autre PDF (1.12.1)** : après un surlignage non enregistré, toucher le dossier : le sélecteur de fichiers s'ouvre aussitôt ; choisir un PDF : la fenêtre « Ouvrir quand même » s'affiche, puis le nouveau PDF s'ouvre.
 - [ ] **Paragraphe (1.12)** : surligner un mot, toucher le surlignage, toucher **¶** : tout le paragraphe est surligné (un titre ou une puce reste seul). Toucher **¶** de nouveau : retour au mot. Puis appui prolongé (environ 1,2 s) sur un mot d'un autre paragraphe : tout le paragraphe se surligne, avec la couleur mémorisée.
 - [ ] **Paragraphe : cas limites** : sur un document à deux colonnes, le paragraphe reste dans sa colonne ; une liste à puces donne un paragraphe par puce ; un saut de page n'est jamais franchi. Si le paragraphe est trop court ou trop long, régler avec les poignées ou ◀ ▶.
 - [ ] **Poignées sans barre (1.11)** : toucher un surlignage (la barre s'affiche), puis tirer une poignée : la barre disparaît pendant et après le geste. Toucher le texte surligné : la barre revient.

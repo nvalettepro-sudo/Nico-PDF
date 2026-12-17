@@ -72,15 +72,21 @@ async function rappelAvantEnregistrement() {
 
 /** Ouvre un PDF : depuis le sélecteur de fichier, ou à partir d'un fichier déjà lu. */
 export async function ouvrir(fichier = null) {
-  if (etat.modifie && !(await confirmer('Modifications non enregistrées',
-    'Le document actuel contient des modifications non enregistrées. Ouvrir un autre fichier les fera perdre.',
-    { libelle: 'Ouvrir quand même', danger: true }))) return;
+  // Le sélecteur de fichier doit s'ouvrir directement sur le toucher de l'utilisateur (sinon Safari le bloque,
+  // sans message) : on choisit donc le fichier AVANT de demander confirmation de remplacer le document modifié.
+  const avertir = async (nom) => !etat.modifie || confirmer('Modifications non enregistrées',
+    `Ouvrir « ${nom} » fera perdre les modifications non enregistrées du document actuel.`,
+    { libelle: 'Ouvrir quand même', danger: true });
   try {
     // Messages visibles à chaque étape : sur iPhone, un échec silencieux est impossible à comprendre
-    fichier ??= await choisirPdf({
-      surReception: (f) => notifier(`Fichier reçu : ${f.name} (${tailleLisible(f.size)}). Ouverture…`, 'info', 4000),
-    });
-    if (!fichier) return;
+    if (fichier) {
+      if (!(await avertir(fichier.nom))) return;
+    } else {
+      fichier = await choisirPdf({
+        surReception: (f) => notifier(`Fichier reçu : ${f.name} (${tailleLisible(f.size)}). Ouverture…`, 'info', 4000),
+      });
+      if (!fichier || !(await avertir(fichier.nom))) return;
+    }
     document.body.classList.add('chargement');
     const { pdf, chiffre } = await chargerPdf(fichier.octets, demanderMotDePasse);
     etat.pdf?.loadingTask.destroy();

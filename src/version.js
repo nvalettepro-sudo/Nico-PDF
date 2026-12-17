@@ -116,6 +116,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.12.1',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : « Ouvrir quand même » (quand le document a des modifications non enregistrées) ouvre enfin le sélecteur de fichiers. Le fichier est maintenant choisi d\'abord, puis la confirmation est demandée',
+    ],
+  },
+  {
     version: '1.12.0',
     date: '2026-12-17',
     modifications: [
@@ -136,15 +143,6 @@ export const HISTORIQUE = [
     date: '2026-12-17',
     modifications: [
       'iPhone / iPad : quand on tire une poignée pour allonger ou raccourcir un surlignage, la barre des couleurs disparaît pour ne pas gêner. Un toucher sur le texte surligné la fait réapparaître',
-    ],
-  },
-  {
-    version: '1.10.2',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone : la page ne saute plus quand on touche un surlignage ou le texte : le texte reste exactement où il est',
-      'Toucher un surlignage ouvre sa barre d\'actions sans masquer les barres de l\'application ; toucher ailleurs ferme seulement la barre d\'actions',
-      'Masquer ou afficher les barres (toucher la page) ne déplace plus le texte ; la position de lecture n\'est plus recalée sur le haut de la page',
     ],
   },
 ];
