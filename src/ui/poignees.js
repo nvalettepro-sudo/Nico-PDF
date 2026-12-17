@@ -109,6 +109,48 @@ function positionTexte(x, y, n) {
   return { noeud, decalage };
 }
 
+/**
+ * Même résultat que positionTexte, mais par la géométrie des lettres (sans « test de survol » du navigateur).
+ * Sur iPhone, Safari ne renvoie parfois aucune lettre au bord d'un surlignage ; cette mesure, elle, est exacte.
+ */
+function positionGeometrique(x, y, n) {
+  const page = divPage(n);
+  if (!page) return null;
+  let meilleur = null;
+  let ecart = Infinity;
+  for (const span of page.querySelectorAll('.textLayer span')) {
+    const noeud = span.firstChild;
+    if (noeud?.nodeType !== Node.TEXT_NODE || span.childNodes.length !== 1 || !noeud.length) continue;
+    const r = span.getBoundingClientRect();
+    if (y < r.top - 1 || y > r.bottom + 1) continue;
+    const e = Math.max(r.left - x, x - r.right, 0);
+    if (e < ecart) {
+      ecart = e;
+      meilleur = { span, noeud };
+    }
+  }
+  if (!meilleur || ecart > 3) return null;
+  const { noeud } = meilleur;
+  const plage = document.createRange();
+  // Dichotomie sur la lettre : on cherche la première dont le centre est à droite du point
+  let bas = 0;
+  let haut = noeud.length;
+  while (bas < haut) {
+    const milieu = (bas + haut) >> 1;
+    plage.setStart(noeud, milieu);
+    plage.setEnd(noeud, milieu + 1);
+    const r = plage.getBoundingClientRect();
+    if (x < r.left + r.width / 2) haut = milieu;
+    else bas = milieu + 1;
+  }
+  return { noeud, decalage: bas };
+}
+
+/** Position sous un point : test du navigateur d'abord, géométrie des lettres en secours. */
+function positionSure(x, y, n) {
+  return positionTexte(x, y, n) ?? positionGeometrique(x, y, n);
+}
+
 /** Plage de texte entre deux positions, dans le bon ordre. */
 function plageEntre(p1, p2) {
   const plage = document.createRange();
@@ -152,7 +194,7 @@ function commencer(e) {
     // Ligne où se trouve le bout déplacé (pour ne pas sauter sur la ligne voisine)
     const bout = poignee.dataset.bout === 'debut' ? rects[0] : rects[rects.length - 1];
     glisse.ligne = { h: boite.top + bout.h, b: boite.top + bout.b };
-    glisse.fixe = positionTexte(boite.left + x, boite.top + (ref.h + ref.b) / 2, a.page);
+    glisse.fixe = positionSure(boite.left + x, boite.top + (ref.h + ref.b) / 2, a.page);
     if (!glisse.fixe) {
       visionneuse.classList.remove('redimension');
       glisse = null;
@@ -207,7 +249,7 @@ function positionVisee(e) {
       if (y >= ligne.h - marge && y <= ligne.b + marge) y = (ligne.h + ligne.b) / 2;
     }
   }
-  return positionTexte(e.clientX, y, glisse.a.page);
+  return positionSure(e.clientX, y, glisse.a.page);
 }
 
 function apercu(a, rects) {
@@ -292,13 +334,10 @@ export async function ajusterBout(a, bout, delta) {
   // Les poignées et le calque d'outil recouvrent le texte : on les rend transparents aux touchers le temps de la mesure
   visionneuse.classList.add('redimension');
   // À 0,35 px du bord : dans la moitié extérieure de la première / dernière lettre, même si c'est un espace étroit
-  const debut = positionTexte(boite.left + premier.g + 0.35, boite.top + (premier.h + premier.b) / 2, a.page);
-  const fin = positionTexte(boite.left + dernier.d - 0.35, boite.top + (dernier.h + dernier.b) / 2, a.page);
+  const debut = positionSure(boite.left + premier.g + 0.35, boite.top + (premier.h + premier.b) / 2, a.page);
+  const fin = positionSure(boite.left + dernier.d - 0.35, boite.top + (dernier.h + dernier.b) / 2, a.page);
   visionneuse.classList.remove('redimension');
-  if (!debut || !fin) {
-    notifier('Le texte sous ce surlignage n\'est pas accessible : impossible de l\'ajuster ici.', 'attention');
-    return false;
-  }
+  if (!debut || !fin) return false; // texte introuvable : rien ne bouge, sans message
   const cible = deplacerPosition(bout === 'debut' ? debut : fin, delta);
   if (!cible) return false;
   const brut = rectsDesPlages([bout === 'debut' ? plageEntre(cible, fin) : plageEntre(debut, cible)]).get(a.page) ?? [];
