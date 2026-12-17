@@ -115,6 +115,14 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.10.1',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : la page ne glisse plus sur le côté (bande noire) pendant la sélection du texte et le surlignage : elle reste dans la largeur de l\'écran',
+      'Un PDF qui contient une page paysage ne rend plus les autres pages déplaçables latéralement ; le glissement latéral reste libre quand on zoome ou sur la page large',
+    ],
+  },
+  {
     version: '1.10.0',
     date: '2026-12-17',
     modifications: [
@@ -139,16 +147,6 @@ export const HISTORIQUE = [
     modifications: [
       'iPhone / iPad : la mini-barre de surlignage (couleurs, souligner, barrer, commenter, copier) n\'est plus cachée par le menu natif d\'iOS (Copier, Chercher, Traduire) : elle se place juste au-dessus de lui, ou sous les poignées bleues s\'il n\'y a pas la place',
       'iPhone / iPad : la mini-barre tient sur deux lignes, jamais plus large que l\'écran, avec des boutons plus grands',
-    ],
-  },
-  {
-    version: '1.8.0',
-    date: '2026-12-17',
-    modifications: [
-      'Plus de flash blanc quand on ajuste, colore, commente ou supprime un surlignage : les pages restent à l\'écran pendant qu\'elles sont redessinées',
-      'iPhone / iPad : poignées de surlignage plus grosses (zones de toucher de 44 px), séparées même pour un seul caractère ; un surlignage d\'une seule lettre se retouche et se rallonge normalement',
-      'iPhone / iPad : toucher à côté d\'un petit surlignage le sélectionne (zone de toucher élargie) ; choisir un élément dans la liste affiche aussi ses poignées',
-      'iPhone / iPad : la liste des surlignages et retouches (palette « Modifs ») est proposée dans le menu Outils',
     ],
   },
 ];
