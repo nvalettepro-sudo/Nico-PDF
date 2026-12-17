@@ -51,6 +51,7 @@ export const FONCTIONS = [
       'Mini-barre au-dessus du texte sélectionné (mode Texte) : couleurs, souligner, barrer, commenter, copier ; sur iPhone / iPad, placée au-dessus du menu natif d\'iOS pour ne pas être cachée',
       'Surlignage continu : chaque sélection est surlignée aussitôt (case de la mini-barre ou outil Surligner ; Échap pour arrêter)',
       'Alt + sélection (mode Texte) : surlignage immédiat',
+      'iPhone / iPad : toucher un surlignage (ou appui long sur son texte) affiche une barre pour changer sa couleur, le commenter ou le supprimer',
       'Poignées pour ajuster le début et la fin d\'un surlignage, ou les coins d\'une zone (zones de toucher de 44 px sur iPhone / iPad, même pour un seul caractère) ; l\'ajustement ne fait plus clignoter la page',
       'Surligner une zone rectangulaire (plans, scans sans texte)',
       'Commenter un surlignage ; bulle du commentaire au survol',
@@ -112,6 +113,15 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.9.0',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : un toucher sur un surlignage, ou un appui long sur son texte, le sélectionne en entier et affiche une barre d\'actions : changer la couleur, commenter, supprimer',
+      'La barre se place au-dessus ou en dessous du surlignage, sans recouvrir son texte, et suit le défilement',
+      'Plus de nouvelle portion surlignée par erreur quand on appuie longuement sur du texte déjà surligné',
+    ],
+  },
+  {
     version: '1.8.1',
     date: '2026-12-17',
     modifications: [
@@ -135,15 +145,6 @@ export const HISTORIQUE = [
     modifications: [
       'Fenêtre ⓘ, section « Mise à jour » : un seul bouton, « Forcer la mise à jour vers ma dernière version » (ancien « Réinstaller la copie locale », qui avait fonctionné sur iPhone)',
       'Retrait du bouton « Rechercher une mise à jour », qui ne détectait pas la nouvelle version sur iPhone ; la recherche automatique à chaque ouverture reste active',
-    ],
-  },
-  {
-    version: '1.6.7',
-    date: '2026-12-10',
-    modifications: [
-      'iPhone / iPad : correction de l\'ouverture d\'un PDF (le sélecteur de fichiers se refermait sans rien ouvrir, ni message) : le champ de fichier est maintenant permanent dans la page, comme Safari l\'exige',
-      'Messages visibles à chaque étape : « Fichier reçu : … Ouverture… » ou la cause précise de l\'échec',
-      'Choisir deux fois le même fichier, ou annuler puis recommencer, fonctionne',
     ],
   },
 ];
