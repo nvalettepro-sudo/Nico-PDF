@@ -12,6 +12,7 @@ import {
   reglages, memoriserReglages, plagesDeLaSelection, surlignerPlages, activerContinu, versCss,
   rectsDesPlages, versPdf, choisir,
 } from './outil-surlignage.js';
+import { ajusterBout } from './poignees.js';
 import { commenter } from './palette-modifications.js';
 import { icone } from './icones.js';
 import { notifier } from './dialogues.js';
@@ -51,7 +52,7 @@ export function initBarreSelection(element) {
 }
 
 /** Affiche la barre si du texte de la page est sélectionné. */
-function montrerSiSelection() {
+async function montrerSiSelection() {
   const selection = window.getSelection();
   if (!selection || selection.isCollapsed || !selection.toString().trim()) return;
   const plage = selection.getRangeAt(0);
@@ -68,6 +69,13 @@ function montrerSiSelection() {
     selection.removeAllRanges();
     choisir(existante);
     montrerFiche(existante);
+    return;
+  }
+  // iPhone / iPad : on surligne tout de suite, avec la couleur mémorisée, sans palette. Les réglages se changent
+  // en touchant le surlignage (voir barre d'actions plus bas) ; les poignées permettent d'ajuster.
+  if (estTactile()) {
+    selection.removeAllRanges();
+    await surlignerPlages(plages, { type: 'surligner', couleur: reglages.couleur });
     return;
   }
   construire();
@@ -190,13 +198,20 @@ async function surClic(e) {
 }
 
 async function copier() {
-  const texte = plages.map((p) => p.toString()).join(' ').trim();
+  await copierTexte(plages.map((p) => p.toString()).join(' ').trim());
+  cacher();
+}
+
+async function copierTexte(texte) {
+  if (!texte) {
+    notifier('Aucun texte à copier.', 'attention');
+    return;
+  }
   try {
     await navigator.clipboard.writeText(texte);
   } catch {
     document.execCommand('copy');
   }
-  cacher();
   notifier('Texte copié.', 'succes', 1800);
 }
 
@@ -210,7 +225,7 @@ let placementPrevu = false;
 
 function initFiche() {
   on('fiche-annotation', (a) => {
-    if (etat.outil === 'selection' && !etat.lectureSeule && a) montrerFiche(a);
+    if (['selection', 'surlignage'].includes(etat.outil) && !etat.lectureSeule && a) montrerFiche(a);
   });
   on('annotation-choisie', (a) => {
     if (!fiche || fiche.hidden) return;
@@ -279,16 +294,33 @@ function construireFiche() {
           style="--couleur: ${versCss(c.rvb)}"></button>`).join('')}
     </div>
     <button type="button" class="btn-icone petit" data-action="commenter" title="Commenter">${icone('bulle')}</button>
+    ${annotationFiche.zone ? '' : `<button type="button" class="btn-icone petit" data-action="copier" title="Copier le texte">${icone('copier')}</button>`}
     <button type="button" class="btn-icone petit" data-action="supprimer" title="Supprimer (récupérable dans la corbeille)">${icone('corbeille')}</button>
-    <button type="button" class="btn-icone petit" data-action="fermer" title="Fermer" aria-label="Fermer">${icone('fermer')}</button>`;
+    <button type="button" class="btn-icone petit" data-action="fermer" title="Fermer" aria-label="Fermer">${icone('fermer')}</button>
+    ${annotationFiche.zone ? '' : `
+    <div class="reglage-bouts" role="group" aria-label="Ajuster d'une lettre">
+      <span class="etiquette">Début</span>
+      <button type="button" class="btn-icone petit" data-bout="debut" data-delta="-1" aria-label="Début : une lettre vers la gauche">◀</button>
+      <button type="button" class="btn-icone petit" data-bout="debut" data-delta="1" aria-label="Début : une lettre vers la droite">▶</button>
+      <span class="etiquette">Fin</span>
+      <button type="button" class="btn-icone petit" data-bout="fin" data-delta="-1" aria-label="Fin : une lettre vers la gauche">◀</button>
+      <button type="button" class="btn-icone petit" data-bout="fin" data-delta="1" aria-label="Fin : une lettre vers la droite">▶</button>
+    </div>`}`;
 }
 
 async function surClicFiche(e) {
-  const cible = e.target.closest('[data-couleur], [data-action]');
+  const cible = e.target.closest('[data-couleur], [data-action], [data-bout]');
   const a = annotationFiche;
   if (!cible || !a) return;
-  if (cible.dataset.couleur !== undefined) {
-    await modifierUneAnnotation(a, { couleur: COULEURS[Number(cible.dataset.couleur)].rvb }, 'Couleur changée.');
+  if (cible.dataset.bout) {
+    await ajusterBout(a, cible.dataset.bout, Number(cible.dataset.delta));
+  } else if (cible.dataset.couleur !== undefined) {
+    // Cette couleur devient celle des prochains surlignages
+    reglages.couleur = Number(cible.dataset.couleur);
+    memoriserReglages();
+    await modifierUneAnnotation(a, { couleur: COULEURS[reglages.couleur].rvb }, 'Couleur changée (gardée pour les prochains).');
+  } else if (cible.dataset.action === 'copier') {
+    await copierTexte(a.extrait);
   } else if (cible.dataset.action === 'commenter') {
     await commenter(a);
   } else if (cible.dataset.action === 'supprimer') {

@@ -33,6 +33,7 @@ function court(texte, max = 90) {
 
 /** Où trouver un outil : barre du haut sur ordinateur, menu « Outils » sur iPhone / iPad. */
 function aide(outil) {
+  if (estTactile() && outil === 'Surligner') return 'Appuyez longuement sur un mot du document.';
   return estTactile() ? `Menu <strong>Outils</strong>, puis <strong>${outil}</strong>.` : `Outil <strong>${outil}</strong> dans la barre du haut.`;
 }
 
@@ -145,7 +146,7 @@ function dessiner() {
     `Aucun surlignage. ${aide('Surligner')}`)}
     ${section('commentaires', 'Surlignages commentés', commentaires.length, commentaires.map((a) => ligneAnnotation(a, indice(a))).join(''),
     estTactile()
-      ? 'Aucun commentaire. Touchez un surlignage, ou sa ligne dans la liste, puis le crayon pour le commenter.'
+      ? 'Aucun commentaire. Touchez un surlignage, puis la bulle pour le commenter.'
       : 'Aucun commentaire. Cliquez sur un surlignage avec l\'outil <strong>Surligner</strong> pour le commenter.')}
     ${section('retouches', 'Retouches de texte', retouches.length, retouches.map(ligneRetouche).join(''),
     `Aucune retouche. ${aide('Retouche')} (Les retouches faites avant la version 1.2 ne sont pas listées.)`)}

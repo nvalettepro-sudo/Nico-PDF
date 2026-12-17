@@ -10,6 +10,7 @@ import { definirModeZoom } from '../pdf/render.js';
 import { icone, placerIcones } from './icones.js';
 import { notifier } from './dialogues.js';
 import { choisirOnglet } from './panneau-gauche.js';
+import { reglages } from './outil-surlignage.js';
 import { VERSION } from '../version.js';
 
 const $ = (id) => document.getElementById(id);
@@ -113,6 +114,12 @@ function creerMenu(titre, sections, { version = false } = {}) {
   return feuille;
 }
 
+/** Outil de surlignage en mode « zone » (rectangle tracé au doigt, pour les plans et les scans sans texte). */
+function surlignerUneZone() {
+  reglages.type = 'zone';
+  $('outil-surlignage').click();
+}
+
 /** Ouvre la liste de tout ce qui a été ajouté au document (onglet « Modifs » du panneau des pages). */
 function ouvrirListeModifications() {
   choisirOnglet('modifications');
@@ -150,8 +157,8 @@ function construireMenus() {
     {
       titre: 'Outils',
       elements: [
-        { libelle: 'Lire et sélectionner', icone: 'curseur', cible: 'outil-selection' },
-        { libelle: 'Surligner, commenter', icone: 'surligneur', cible: 'outil-surlignage' },
+        { libelle: 'Lire et surligner', icone: 'curseur', cible: 'outil-selection' },
+        { libelle: 'Surligner une zone (plan, scan)', icone: 'surligneur', action: surlignerUneZone },
         { libelle: 'Retouche du texte', icone: 'retouche', cible: 'outil-retouche' },
         { libelle: 'Capture de zone', icone: 'capture', cible: 'outil-capture' },
         { libelle: 'Organiser les pages', icone: 'grille', cible: 'btn-organiser' },
