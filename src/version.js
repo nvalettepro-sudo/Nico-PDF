@@ -116,6 +116,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.12.2',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : la barre d\'actions d\'un surlignage ne tremble plus quand on fait défiler la page. Elle s\'efface pendant le défilement et réapparaît à sa nouvelle place dès que la page s\'arrête',
+    ],
+  },
+  {
     version: '1.12.1',
     date: '2026-12-17',
     modifications: [
@@ -136,13 +143,6 @@ export const HISTORIQUE = [
     date: '2026-12-17',
     modifications: [
       'iPhone / iPad : les boutons ◀ ▶ (début / fin du surlignage) n\'affichent plus à tort le message « Le texte sous ce surlignage n\'est pas accessible » ; la lettre est retrouvée par sa position même quand Safari ne la renvoie pas',
-    ],
-  },
-  {
-    version: '1.11.0',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : quand on tire une poignée pour allonger ou raccourcir un surlignage, la barre des couleurs disparaît pour ne pas gêner. Un toucher sur le texte surligné la fait réapparaître',
     ],
   },
 ];

@@ -597,3 +597,13 @@ html.tactile .panneau-surlignage .annotation-choisie {
   font-weight: 600;
   line-height: 1;
 }
+
+/* Barre d'actions d'un surlignage : effacée pendant le défilement de la page (pas de tremblement) */
+.fiche-annotation {
+  transition: opacity 0.12s;
+}
+
+.fiche-annotation.en-defilement {
+  opacity: 0;
+  pointer-events: none;
+}
