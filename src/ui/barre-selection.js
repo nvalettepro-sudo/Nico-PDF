@@ -93,16 +93,38 @@ function construire() {
   barre.hidden = false;
 }
 
+// Sur iPhone / iPad, iOS affiche sa propre barre (Copier, Chercher, Traduire…) au-dessus de la sélection, ou en dessous
+// s'il n'y a pas la place : notre barre se met un cran plus loin pour ne pas la recouvrir.
+const HAUTEUR_MENU_IOS = 58; // barre native + espace
+const HAUTEUR_POIGNEES_IOS = 34; // poignées bleues sous la sélection
+
 /** Place la barre au-dessus de la sélection (ou dessous s'il n'y a pas la place). */
 function placer(r) {
+  const tactile = estTactile();
   const l = barre.offsetWidth;
   const h = barre.offsetHeight;
   let x = r.left + r.width / 2 - l / 2;
   x = Math.max(8, Math.min(x, window.innerWidth - l - 8));
-  let y = r.top - h - 10;
-  if (y < 60) y = r.bottom + 10;
+  // Bas de la zone utilisable : au-dessus de la barre d'actions de l'iPhone
+  const basse = document.querySelector('.barre-basse');
+  const limiteBasse = (basse && basse.offsetHeight ? basse.getBoundingClientRect().top : window.innerHeight) - 8;
+  let y;
+  if (tactile) {
+    // iOS met son menu au-dessus de la sélection s'il y a la place (sous la barre d'outils de l'application), sinon en dessous
+    const menuIosAuDessus = r.top >= 60 + HAUTEUR_MENU_IOS;
+    if (menuIosAuDessus) {
+      y = r.top - HAUTEUR_MENU_IOS - h - 8; // juste au-dessus du menu iOS
+      if (y < 60) y = r.bottom + HAUTEUR_POIGNEES_IOS + 6; // pas la place : sous les poignées bleues
+    } else {
+      y = r.bottom + HAUTEUR_POIGNEES_IOS + HAUTEUR_MENU_IOS + 8; // sous le menu iOS
+      if (y + h > limiteBasse) y = r.top - h - 8;
+    }
+  } else {
+    y = r.top - h - 10;
+    if (y < 60) y = r.bottom + 10;
+  }
   barre.style.left = `${x}px`;
-  barre.style.top = `${Math.min(y, window.innerHeight - h - 8)}px`;
+  barre.style.top = `${Math.max(8, Math.min(y, limiteBasse - h))}px`;
 }
 
 function cacher() {

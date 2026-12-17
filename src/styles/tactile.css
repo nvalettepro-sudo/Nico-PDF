@@ -530,3 +530,37 @@ html.tactile .poignee.coin {
   margin: -14px 0 0 -14px;
   border-width: 3px;
 }
+
+/* ---------- Mini-barre de surlignage (sélection de texte) au doigt ---------- */
+/* Deux lignes (couleurs, puis actions), boutons de 40 px, jamais plus large que l'écran. */
+html.tactile .barre-selection {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 4px;
+  max-width: calc(100vw - 16px);
+  padding: 8px 10px;
+}
+
+html.tactile .barre-selection .groupe-couleurs {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+html.tactile .barre-selection .pastille-couleur {
+  width: 34px;
+  height: 34px;
+}
+
+html.tactile .barre-selection .separateur {
+  display: none;
+}
+
+html.tactile .barre-selection .btn-icone.petit {
+  width: 40px;
+  height: 40px;
+}
+
+html.tactile .barre-selection .case-continu {
+  min-height: 40px;
+}

@@ -48,7 +48,7 @@ export const FONCTIONS = [
     theme: 'Surlignage et commentaires',
     elements: [
       'Surligner, souligner ou barrer du texte sélectionné (6 couleurs)',
-      'Mini-barre au-dessus du texte sélectionné (mode Texte) : couleurs, souligner, barrer, commenter, copier',
+      'Mini-barre au-dessus du texte sélectionné (mode Texte) : couleurs, souligner, barrer, commenter, copier ; sur iPhone / iPad, placée au-dessus du menu natif d\'iOS pour ne pas être cachée',
       'Surlignage continu : chaque sélection est surlignée aussitôt (case de la mini-barre ou outil Surligner ; Échap pour arrêter)',
       'Alt + sélection (mode Texte) : surlignage immédiat',
       'Poignées pour ajuster le début et la fin d\'un surlignage, ou les coins d\'une zone (zones de toucher de 44 px sur iPhone / iPad, même pour un seul caractère) ; l\'ajustement ne fait plus clignoter la page',
@@ -112,6 +112,14 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.8.1',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : la mini-barre de surlignage (couleurs, souligner, barrer, commenter, copier) n\'est plus cachée par le menu natif d\'iOS (Copier, Chercher, Traduire) : elle se place juste au-dessus de lui, ou sous les poignées bleues s\'il n\'y a pas la place',
+      'iPhone / iPad : la mini-barre tient sur deux lignes, jamais plus large que l\'écran, avec des boutons plus grands',
+    ],
+  },
+  {
     version: '1.8.0',
     date: '2026-12-17',
     modifications: [
@@ -136,13 +144,6 @@ export const HISTORIQUE = [
       'iPhone / iPad : correction de l\'ouverture d\'un PDF (le sélecteur de fichiers se refermait sans rien ouvrir, ni message) : le champ de fichier est maintenant permanent dans la page, comme Safari l\'exige',
       'Messages visibles à chaque étape : « Fichier reçu : … Ouverture… » ou la cause précise de l\'échec',
       'Choisir deux fois le même fichier, ou annuler puis recommencer, fonctionne',
-    ],
-  },
-  {
-    version: '1.6.6',
-    date: '2026-12-10',
-    modifications: [
-      'Le numéro de version s\'affiche dans le menu « ⋯ » (à droite du titre), pour savoir tout de suite quelle version est installée',
     ],
   },
 ];
