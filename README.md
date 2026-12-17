@@ -5,7 +5,7 @@
 Lecteur et retoucheur de PDF qui s'ouvre dans le navigateur : Chrome ou Edge sur ordinateur, Safari sur iPhone et iPad.
 Usage personnel. **Les PDF ne quittent jamais l'ordinateur** : aucun serveur, aucun suivi.
 
-**Version actuelle : 1.6.7** — le détail (liste des fonctions, historique des 4 dernières versions)
+**Version actuelle : 1.7.0** — le détail (liste des fonctions, historique des 4 dernières versions)
 est dans l'application : bouton **ⓘ À propos**, en haut à droite.
 Ces informations sont tenues à jour dans `src/version.js` (règles dans `CLAUDE.md`).
 
@@ -59,8 +59,8 @@ choisir **« Enregistrer dans Fichiers »**.
 
 **Mises à jour** : l'application installée cherche toute seule une nouvelle version à chaque ouverture et quand elle revient
 au premier plan. Si aucun document n'est ouvert, elle se recharge toute seule ; sinon elle propose de recharger (sans rien perdre
-tant que vous répondez « Plus tard »). Dans **ⓘ**, le bouton **Rechercher une mise à jour** force la vérification, et
-**Réinstaller la copie locale** est le dernier recours si l'application semble bloquée sur une ancienne version.
+tant que vous répondez « Plus tard »). Dans **ⓘ**, le bouton **Forcer la mise à jour vers ma dernière version** recharge l'application depuis Internet :
+c'est le recours si elle semble bloquée sur une ancienne version.
 ⚠️ Une application installée avec une version antérieure à la 1.6.5 ne cherche pas encore toute seule : iOS ne le fait que de temps
 en temps (environ une fois par jour). Pour passer tout de suite à la dernière version : supprimer l'icône, puis la réinstaller depuis Safari.
 

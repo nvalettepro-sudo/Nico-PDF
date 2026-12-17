@@ -2,44 +2,26 @@
 import { ouvrirDialogue, confirmer } from './dialogues.js';
 import { accesFichiersDisponible } from '../pdf/save.js';
 import { VERSION, FONCTIONS, HISTORIQUE } from '../version.js';
-import { miseAJourDisponible, verifierMiseAJour, reinstallerCopieLocale } from '../mise-a-jour.js';
-
-const MESSAGES_MAJ = {
-  'a-jour': `Vous utilisez la dernière version (v${VERSION}).`,
-  nouvelle: 'Une nouvelle version est en cours d\'installation : Nico PDF va proposer de se recharger dans un instant.',
-  echec: 'Impossible de vérifier : pas de connexion, ou site momentanément injoignable.',
-  indisponible: 'La mise à jour automatique n\'est pas active ici (le mode hors connexion n\'est pas installé sur cette page).',
-  recent: 'Vérification déjà faite à l\'instant. Vous utilisez la version v' + VERSION + ' ou une version en cours d\'installation.',
-};
+import { miseAJourDisponible, reinstallerCopieLocale } from '../mise-a-jour.js';
 
 /** Date au format français : « 14 novembre 2026 ». */
 function dateFr(iso) {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-/** Section « Mise à jour » : bouton de vérification et, en dernier recours, réinstallation de la copie locale. */
+/** Section « Mise à jour » : un seul bouton, qui recharge l'application depuis Internet. */
 function sectionMiseAJour() {
   const section = document.createElement('div');
   section.innerHTML = `
     <h3>Mise à jour</h3>
     <p>Version installée : <strong>v${VERSION}</strong>. Nico PDF cherche tout seul une nouvelle version à chaque ouverture.</p>
-    <p>
-      <button type="button" class="btn" data-maj="verifier">Rechercher une mise à jour</button>
-      <button type="button" class="btn" data-maj="reinstaller">Réinstaller la copie locale</button>
-    </p>
-    <p class="discret" data-maj="etat" role="status"></p>
-    <p class="discret">« Réinstaller » supprime la copie de l'application gardée sur l'appareil et la recharge depuis Internet.
-    À utiliser si l'application semble bloquée sur une ancienne version ; vos réglages et vos fichiers ne sont pas touchés.</p>`;
-  const etat = section.querySelector('[data-maj="etat"]');
-  section.querySelector('[data-maj="verifier"]').addEventListener('click', async (e) => {
-    e.target.disabled = true;
-    etat.textContent = 'Vérification…';
-    etat.textContent = MESSAGES_MAJ[await verifierMiseAJour({ force: true })];
-    e.target.disabled = false;
-  });
-  section.querySelector('[data-maj="reinstaller"]').addEventListener('click', async () => {
-    if (await confirmer('Réinstaller la copie locale', 'L\'application va se recharger depuis Internet. Le document ouvert sera fermé : enregistrez-le d\'abord.',
-      { libelle: 'Réinstaller' })) reinstallerCopieLocale();
+    <p><button type="button" class="btn" data-maj="forcer">Forcer la mise à jour vers ma dernière version</button></p>
+    <p class="discret">Supprime la copie de l'application gardée sur l'appareil et la recharge depuis Internet : vous obtenez
+    toujours la dernière version publiée. À utiliser si l'application semble bloquée sur une ancienne version ;
+    vos réglages et vos fichiers ne sont pas touchés.</p>`;
+  section.querySelector('[data-maj="forcer"]').addEventListener('click', async () => {
+    if (await confirmer('Forcer la mise à jour', 'L\'application va se recharger depuis Internet pour installer la dernière version. Le document ouvert sera fermé : enregistrez-le d\'abord.',
+      { libelle: 'Mettre à jour' })) reinstallerCopieLocale();
   });
   return section;
 }

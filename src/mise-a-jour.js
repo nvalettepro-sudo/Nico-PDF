@@ -4,7 +4,7 @@
 // Le navigateur ne cherche une nouvelle version que de temps en temps (Safari sur iPhone : environ une fois par jour).
 // Ce module la cherche donc lui-même :
 //   - au démarrage, quand l'application revient au premier plan, quand la connexion revient, puis chaque heure ;
-//   - sur demande, avec le bouton « Rechercher une mise à jour » de la fenêtre ⓘ.
+//   - sur demande, avec le bouton « Forcer la mise à jour vers ma dernière version » de la fenêtre ⓘ.
 // Quand la nouvelle version est prête, la page se recharge d'elle-même si aucun document n'est ouvert ;
 // sinon elle le propose (une app installée n'a pas de bouton « recharger »).
 import { etat } from './state.js';
