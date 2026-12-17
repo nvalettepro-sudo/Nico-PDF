@@ -5,7 +5,7 @@ import {
   etat, emit, memoriserAvantModification, reculer, avancer, viderHistorique,
 } from './state.js';
 import { chargerPdf } from './pdf/loader.js';
-import { afficherDocument, viderVisionneuse } from './pdf/render.js';
+import { afficherDocument, remplacerDocument, viderVisionneuse } from './pdf/render.js';
 import { ouvrirAvecPdfLib } from './pdf/pages.js';
 import { lireRetouches } from './pdf/retouches.js';
 import { creerVersionDefinitive } from './pdf/definitif.js';
@@ -110,13 +110,16 @@ export async function ouvrir(fichier = null) {
 }
 
 /** Recharge les octets donnés dans PDF.js, en gardant la page et le zoom. */
-async function recharger(octets, { page } = {}) {
+async function recharger(octets, { page, doux = false } = {}) {
   const { pdf } = await chargerPdf(octets, demanderMotDePasse);
   const ancien = etat.pdf;
   etat.pdf = pdf;
   etat.octets = octets;
   etat.nbPages = pdf.numPages;
-  await afficherDocument(pdf, { page: page ?? etat.pageCourante, conserverPosition: page === undefined });
+  // « doux » : on garde les pages à l'écran pendant le redessin (pas de flash blanc), si elles n'ont pas changé
+  if (!(doux && await remplacerDocument(pdf))) {
+    await afficherDocument(pdf, { page: page ?? etat.pageCourante, conserverPosition: page === undefined });
+  }
   ancien?.loadingTask.destroy();
   compterRetouches();
   emit('document', { nouveau: false });
@@ -125,10 +128,11 @@ async function recharger(octets, { page } = {}) {
 /**
  * Applique une modification avec pdf-lib, l'ajoute à l'historique et recharge l'affichage.
  * @param {(doc: import('pdf-lib').PDFDocument) => Promise<any>|any} modification
- * @param {{ message?: string, page?: number }} options page : page à afficher après
+ * @param {{ message?: string, page?: number, doux?: boolean }} options page : page à afficher après ;
+ *   doux : garder les pages à l'écran pendant le redessin (modifications qui ne changent ni le nombre ni la taille des pages)
  * @returns {Promise<boolean>} true si la modification a réussi
  */
-export async function appliquerModification(modification, { message, page } = {}) {
+export async function appliquerModification(modification, { message, page, doux = false } = {}) {
   if (!etat.pdf) return false;
   if (etat.lectureSeule) {
     await informer('Lecture seule', 'Ce PDF est protégé : il ne peut pas être modifié.');
@@ -144,7 +148,7 @@ export async function appliquerModification(modification, { message, page } = {}
     const nouveaux = await doc.save();
     memoriserAvantModification(etat.octets);
     etat.modifie = true;
-    await recharger(nouveaux, { page });
+    await recharger(nouveaux, { page, doux });
     emit('modifie');
     if (message) notifier(message, 'succes');
     return true;

@@ -184,19 +184,20 @@ export async function ajouterAnnotation(donnees, message) {
   let ref = null;
   const ok = await appliquerModification((doc) => {
     ref = creerAnnotation(doc, donnees);
-  }, { message });
+  }, { message, doux: true });
   return ok ? ref : null;
 }
 
 /** Change le commentaire ou la couleur d'une annotation. */
 export async function modifierUneAnnotation(a, changements, message) {
-  return appliquerModification((doc) => modifierAnnotation(doc, a.ref, changements), { message });
+  return appliquerModification((doc) => modifierAnnotation(doc, a.ref, changements), { message, doux: true });
 }
 
 /** Supprime une annotation et la place dans la corbeille. */
 export async function supprimerUneAnnotation(a) {
   const ok = await appliquerModification((doc) => supprimerAnnotation(doc, a.ref), {
     message: 'Élément supprimé (récupérable dans la corbeille).',
+    doux: true,
   });
   if (ok) {
     corbeille.unshift({ genre: 'annotation', element: a, supprimeLe: new Date() });
@@ -255,7 +256,7 @@ export async function restaurer(entree) {
         creerAnnotation(doc, {
           page, sousType: a.sousType, zone: a.zone, rects: a.rects, couleur: a.couleur, commentaire: a.commentaire,
         });
-      }, { message: 'Élément restauré.' });
+      }, { message: 'Élément restauré.', doux: true });
     } else if (entree.genre === 'retouche') {
       const r = entree.element;
       let remplaces = [];

@@ -9,6 +9,7 @@ import {
 } from '../modifications.js';
 import { faireClignoter, choisir, versCss } from './outil-surlignage.js';
 import { icone } from './icones.js';
+import { estTactile } from './disposition.js';
 import { ouvrirDialogue, confirmer, echapper } from './dialogues.js';
 
 let liste;
@@ -28,6 +29,11 @@ export function initPalette() {
 function court(texte, max = 90) {
   const t = (texte ?? '').replace(/\s+/g, ' ').trim();
   return t.length > max ? `${t.slice(0, max)}…` : t;
+}
+
+/** Où trouver un outil : barre du haut sur ordinateur, menu « Outils » sur iPhone / iPad. */
+function aide(outil) {
+  return estTactile() ? `Menu <strong>Outils</strong>, puis <strong>${outil}</strong>.` : `Outil <strong>${outil}</strong> dans la barre du haut.`;
 }
 
 function dateCourte(date) {
@@ -136,11 +142,13 @@ function dessiner() {
   liste.innerHTML = `
     ${inventaire.pret ? '' : '<p class="vide chargement-liste">Lecture du document…</p>'}
     ${section('surlignages', 'Surlignages', surlignages.length, surlignages.map((a) => ligneAnnotation(a, indice(a))).join(''),
-    'Aucun surlignage. Outil <strong>Surligner</strong> dans la barre du haut.')}
+    `Aucun surlignage. ${aide('Surligner')}`)}
     ${section('commentaires', 'Surlignages commentés', commentaires.length, commentaires.map((a) => ligneAnnotation(a, indice(a))).join(''),
-    'Aucun commentaire. Cliquez sur un surlignage avec l\'outil <strong>Surligner</strong> pour le commenter.')}
+    estTactile()
+      ? 'Aucun commentaire. Touchez un surlignage, ou sa ligne dans la liste, puis le crayon pour le commenter.'
+      : 'Aucun commentaire. Cliquez sur un surlignage avec l\'outil <strong>Surligner</strong> pour le commenter.')}
     ${section('retouches', 'Retouches de texte', retouches.length, retouches.map(ligneRetouche).join(''),
-    'Aucune retouche. Outil <strong>Retouche</strong> dans la barre du haut. (Les retouches faites avant la version 1.2 ne sont pas listées.)')}
+    `Aucune retouche. ${aide('Retouche')} (Les retouches faites avant la version 1.2 ne sont pas listées.)`)}
     ${section('corbeille', 'Corbeille', corbeille.length, corbeille.map(ligneCorbeille).join(''),
     'Vide. Les éléments supprimés arrivent ici et peuvent être restaurés jusqu\'à la fermeture du document.', boutonVider)}`;
 }
@@ -187,7 +195,8 @@ function allerA(a) {
   montrerZone(a.page, a.cadre);
   // Laisse le temps au défilement (et au mode page simple) de s'appliquer
   requestAnimationFrame(() => faireClignoter(a.page, a.rects));
-  if (etat.outil === 'surlignage' && a.ref) choisir(a);
+  // Les poignées d'ajustement apparaissent (outils Surligner et Texte)
+  if (['surlignage', 'selection'].includes(etat.outil) && a.ref && !etat.lectureSeule) choisir(a);
 }
 
 /** Fenêtre de saisie du commentaire d'une annotation. */

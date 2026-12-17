@@ -473,3 +473,60 @@ html.tactile .bandeau-continu kbd {
   height: 44px;
   z-index: 2;
 }
+
+/* ---------- Poignées de surlignage : zones de toucher de 44 px ---------- */
+/* Le début s'attrape à gauche du trait, la fin à droite : même pour un seul caractère, les deux zones restent distinctes. */
+html.tactile .poignee.debut,
+html.tactile .poignee.fin {
+  box-sizing: content-box;
+  width: 44px !important;
+  padding: 20px 0;
+  margin-top: -20px;
+}
+
+html.tactile .poignee.debut {
+  margin-left: -38px;
+}
+
+html.tactile .poignee.fin {
+  margin-left: -6px;
+}
+
+html.tactile .poignee.debut::before,
+html.tactile .poignee.fin::before {
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+}
+
+html.tactile .poignee.debut::before {
+  left: 37px;
+}
+
+html.tactile .poignee.fin::before {
+  left: 4px;
+}
+
+html.tactile .poignee.debut::after,
+html.tactile .poignee.fin::after {
+  width: 18px;
+  height: 18px;
+}
+
+html.tactile .poignee.debut::after {
+  left: 30px;
+  top: 2px;
+}
+
+html.tactile .poignee.fin::after {
+  left: -3px;
+  top: auto;
+  bottom: 2px;
+}
+
+html.tactile .poignee.coin {
+  width: 28px !important;
+  height: 28px !important;
+  margin: -14px 0 0 -14px;
+  border-width: 3px;
+}
