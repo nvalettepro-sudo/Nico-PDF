@@ -116,6 +116,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.13.1',
+    date: '2026-12-17',
+    modifications: [
+      'Correctif : les poignées de certains surlignages ne bougeaient plus (surlignages superposés avec un autre, créés avant la 1.13). Un surlignage peut de nouveau être étiré ; il ne s\'arrête que devant du texte qui appartient à un autre surlignage',
+    ],
+  },
+  {
     version: '1.13.0',
     date: '2026-12-17',
     modifications: [
@@ -136,15 +143,6 @@ export const HISTORIQUE = [
     date: '2026-12-17',
     modifications: [
       'iPhone / iPad : « Ouvrir quand même » (quand le document a des modifications non enregistrées) ouvre enfin le sélecteur de fichiers. Le fichier est maintenant choisi d\'abord, puis la confirmation est demandée',
-    ],
-  },
-  {
-    version: '1.12.0',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : sélecteur de paragraphes. Un appui prolongé sur du texte surligne le paragraphe entier ; le bouton ¶ de la barre d\'actions étend un surlignage au paragraphe (un second appui revient au mot)',
-      'Le paragraphe est deviné d\'après la mise en page : interligne, taille du texte, puces, retraits de première ligne, colonnes. Il ne traverse jamais un saut de page',
-      'Le résultat est un surlignage ordinaire : poignées, boutons ◀ ▶, couleur et commentaire fonctionnent comme d\'habitude',
     ],
   },
 ];
