@@ -61,6 +61,13 @@
 - [ ] Apple Pencil : toucher, sélectionner du texte, choisir des boutons fonctionnent comme le doigt.
 - [ ] Clavier externe (si disponible) : ⌘O, ⌘F, ⌘Z fonctionnent.
 
+## 6 bis. Surlignage : poignées et liste (version 1.8)
+
+- [ ] Surligner un mot (appui long), puis tirer une poignée : la page **ne clignote pas en blanc** au relâchement.
+- [ ] Réduire un surlignage à **une seule lettre**, puis le rallonger : les deux poignées restent faciles à attraper (début à gauche du trait, fin à droite).
+- [ ] Toucher à côté d'un surlignage d'une seule lettre : ses poignées réapparaissent.
+- [ ] **Outils → Mes surlignages** : la palette « Modifs » s'ouvre ; toucher une ligne ferme la liste et affiche le surlignage avec ses poignées.
+
 ## 7. Mémoire
 
 - [ ] Ouvrir un gros PDF (plan, 50 pages ou plus) et le parcourir rapidement : pas de rechargement brutal de la page.

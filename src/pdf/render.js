@@ -119,6 +119,29 @@ export async function afficherDocument(pdf, { page = 1, conserverPosition = fals
   emit('page', etat.pageCourante);
 }
 
+/**
+ * Remplace le document affiché par une version modifiée SANS vider les pages : les anciennes images restent à l'écran
+ * jusqu'à ce que les nouvelles soient dessinées (pas de flash blanc).
+ * @returns {Promise<boolean>} false si les pages ne correspondent plus (nombre, taille ou rotation différents) :
+ *   il faut alors tout réafficher avec afficherDocument.
+ */
+export async function remplacerDocument(pdf) {
+  if (!divs.length || pdf.numPages !== divs.length) return false;
+  const nouvelles = await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1)));
+  const compatibles = nouvelles.every((p, i) => {
+    const vue = p.getViewport({ scale: 1, rotation: p.rotate });
+    const t = tailles[i];
+    return t && Math.abs(vue.width - t.l) < 0.5 && Math.abs(vue.height - t.h) < 0.5 && p.rotate === t.rotation;
+  });
+  if (!compatibles) return false;
+  generation++; // les dessins en cours de l'ancien document sont abandonnés
+  for (const { tache } of rendus.values()) tache?.cancel();
+  rendus.clear();
+  nouvelles.forEach((p, i) => pages.set(i + 1, p));
+  planifierRendu();
+  return true;
+}
+
 /** Vide entièrement la visionneuse. */
 export function viderVisionneuse() {
   generation++;

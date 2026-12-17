@@ -9,6 +9,7 @@ import { disposition } from './disposition.js';
 import { definirModeZoom } from '../pdf/render.js';
 import { icone, placerIcones } from './icones.js';
 import { notifier } from './dialogues.js';
+import { choisirOnglet } from './panneau-gauche.js';
 import { VERSION } from '../version.js';
 
 const $ = (id) => document.getElementById(id);
@@ -112,6 +113,12 @@ function creerMenu(titre, sections, { version = false } = {}) {
   return feuille;
 }
 
+/** Ouvre la liste de tout ce qui a été ajouté au document (onglet « Modifs » du panneau des pages). */
+function ouvrirListeModifications() {
+  choisirOnglet('modifications');
+  ouvrirFeuille($('panneau-gauche'));
+}
+
 /** Recopie l'état des boutons d'origine (grisé, outil actif) dans un menu. */
 function majMenu(feuille) {
   feuille.querySelectorAll('.element-menu[data-cible]').forEach((bouton) => {
@@ -148,6 +155,7 @@ function construireMenus() {
         { libelle: 'Retouche du texte', icone: 'retouche', cible: 'outil-retouche' },
         { libelle: 'Capture de zone', icone: 'capture', cible: 'outil-capture' },
         { libelle: 'Organiser les pages', icone: 'grille', cible: 'btn-organiser' },
+        { libelle: 'Mes surlignages', icone: 'bulle', action: ouvrirListeModifications },
       ],
     },
     {
@@ -246,7 +254,7 @@ export function initInterfaceTactile() {
   panneauGauche.classList.add('feuille');
   ajouterPoignee(panneauGauche, { surFermeture: fermerFeuilles });
   panneauGauche.addEventListener('click', (e) => {
-    if (disposition() === 'compacte' && e.target.closest('.miniature, .titre-signet')) setTimeout(fermerFeuilles, 150);
+    if (disposition() === 'compacte' && e.target.closest('.miniature, .titre-signet, .modif-corps')) setTimeout(fermerFeuilles, 150);
   });
 
   // Panneau droit (retouche, surlignage) : feuille qui se réduit au lieu de se fermer

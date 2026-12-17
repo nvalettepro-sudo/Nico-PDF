@@ -51,7 +51,7 @@ export const FONCTIONS = [
       'Mini-barre au-dessus du texte sélectionné (mode Texte) : couleurs, souligner, barrer, commenter, copier',
       'Surlignage continu : chaque sélection est surlignée aussitôt (case de la mini-barre ou outil Surligner ; Échap pour arrêter)',
       'Alt + sélection (mode Texte) : surlignage immédiat',
-      'Poignées pour ajuster le début et la fin d\'un surlignage, ou les coins d\'une zone',
+      'Poignées pour ajuster le début et la fin d\'un surlignage, ou les coins d\'une zone (zones de toucher de 44 px sur iPhone / iPad, même pour un seul caractère) ; l\'ajustement ne fait plus clignoter la page',
       'Surligner une zone rectangulaire (plans, scans sans texte)',
       'Commenter un surlignage ; bulle du commentaire au survol',
       'Changer la couleur ou supprimer un élément',
@@ -102,6 +102,7 @@ export const FONCTIONS = [
       'Interface adaptée automatiquement : iPhone (barre en bas, feuilles glissantes), iPad (barre allégée, menu « ⋯ »), ordinateur inchangé',
       'Gestes : pincer pour zoomer, double toucher, balayer en mode page simple, toucher pour la lecture plein écran (iPhone)',
       'Bouton ✕ pour quitter un outil (surlignage, retouche) et poignée pour réduire sa palette ; astuce affichée à la première ouverture',
+      'Menu Outils → « Mes surlignages » : ouvre la palette « Modifs » ; toucher une ligne affiche l\'élément avec ses poignées',
       'Enregistrer via « Partager → Enregistrer dans Fichiers »',
       'Installable sur l\'écran d\'accueil, fonctionne hors connexion, se met à jour toute seule ; bouton « Forcer la mise à jour vers ma dernière version » dans ⓘ',
     ],
@@ -110,6 +111,16 @@ export const FONCTIONS = [
 
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
+  {
+    version: '1.8.0',
+    date: '2026-12-17',
+    modifications: [
+      'Plus de flash blanc quand on ajuste, colore, commente ou supprime un surlignage : les pages restent à l\'écran pendant qu\'elles sont redessinées',
+      'iPhone / iPad : poignées de surlignage plus grosses (zones de toucher de 44 px), séparées même pour un seul caractère ; un surlignage d\'une seule lettre se retouche et se rallonge normalement',
+      'iPhone / iPad : toucher à côté d\'un petit surlignage le sélectionne (zone de toucher élargie) ; choisir un élément dans la liste affiche aussi ses poignées',
+      'iPhone / iPad : la liste des surlignages et retouches (palette « Modifs ») est proposée dans le menu Outils',
+    ],
+  },
   {
     version: '1.7.0',
     date: '2026-12-17',
@@ -132,16 +143,6 @@ export const HISTORIQUE = [
     date: '2026-12-10',
     modifications: [
       'Le numéro de version s\'affiche dans le menu « ⋯ » (à droite du titre), pour savoir tout de suite quelle version est installée',
-    ],
-  },
-  {
-    version: '1.6.5',
-    date: '2026-12-08',
-    modifications: [
-      'Mises à jour : Nico PDF cherche tout seul une nouvelle version à chaque ouverture et au retour au premier plan, puis se recharge (ou le propose si un document est ouvert) ; l\'application installée n\'attendait que le bon vouloir de l\'iPhone',
-      'Bouton « Rechercher une mise à jour » dans ⓘ, et « Réinstaller la copie locale » en dernier recours',
-      'Mode hors connexion réparé : la copie locale pouvait être inutilisable selon les en-têtes du serveur (constaté en test)',
-      'La copie locale est construite depuis Internet, jamais depuis le cache du navigateur',
     ],
   },
 ];
