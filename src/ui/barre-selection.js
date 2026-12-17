@@ -240,6 +240,7 @@ function initFiche() {
     }
   });
   on('outil', cacherFiche);
+  on('poignee-glisse', cacherFiche);
   on('document', ({ nouveau } = {}) => {
     if (nouveau) cacherFiche();
   });

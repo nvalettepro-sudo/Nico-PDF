@@ -67,6 +67,7 @@
 - [ ] Réduire un surlignage à **une seule lettre**, puis le rallonger : les deux poignées restent faciles à attraper (début à gauche du trait, fin à droite).
 - [ ] Toucher à côté d'un surlignage d'une seule lettre : ses poignées réapparaissent.
 - [ ] Sélectionner du texte (appui long) : la mini-barre de couleurs s'affiche **sans être cachée** par le menu iOS (Copier, Chercher, Traduire), tient dans l'écran et ses boutons se touchent facilement.
+- [ ] **Poignées sans barre (1.11)** : toucher un surlignage (la barre s'affiche), puis tirer une poignée : la barre disparaît pendant et après le geste. Toucher le texte surligné : la barre revient.
 - [ ] **Aucun saut (1.10.2)** : placer un mot au milieu de l'écran, le surligner, puis toucher le surlignage : la barre d'actions s'affiche et le texte ne bouge pas d'un pixel. Toucher ailleurs ferme la barre sans masquer les barres de l'application. Toucher la page (sans surlignage) masque / affiche les barres sans déplacer le texte.
 - [ ] **Page stable (1.10.1)** : faire plusieurs surlignages (appui long, poignées jusqu'aux bords de l'écran) : la page ne glisse jamais sur le côté, aucune bande noire. Après un pincement pour zoomer, le glissement latéral fonctionne de nouveau.
 - [ ] **Surligner (version 1.10)** : appui long sur un mot → surligné aussitôt en jaune, **aucune palette** ; tirer une poignée : la sélection reste sur sa ligne tant que le doigt n'en sort pas nettement.

@@ -2,7 +2,7 @@
 // - surlignage de texte : une poignée au début, une à la fin ; on les tire lettre par lettre ;
 // - zone : une poignée à chaque coin.
 // Aperçu pendant le déplacement ; le fichier est modifié une seule fois, au relâchement (Ctrl+Z possible).
-import { etat, on } from '../state.js';
+import { etat, on, emit } from '../state.js';
 import { divPage, viewportPage, rectangleVersEcran } from '../pdf/render.js';
 import { modifierUneAnnotation } from '../modifications.js';
 import {
@@ -137,6 +137,8 @@ function commencer(e) {
   glisse = {
     a, div, poignee, rects: null,
   };
+  // La barre d'actions (couleurs…) n'est pas utile pour ajuster la longueur : elle se retire, un toucher sur le texte la rouvre
+  emit('poignee-glisse', a);
   if (a.zone) {
     const { g, h, d, b } = rects[0];
     const coin = poignee.dataset.coin;

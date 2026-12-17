@@ -52,7 +52,7 @@ export const FONCTIONS = [
       'iPhone / iPad : appui long sur un mot = surligné aussitôt, avec la couleur mémorisée et sans palette ; poignées pour ajuster',
       'Surlignage continu : chaque sélection est surlignée aussitôt (case de la mini-barre ou outil Surligner ; Échap pour arrêter)',
       'Alt + sélection (mode Texte) : surlignage immédiat',
-      'iPhone / iPad : toucher un surlignage affiche une seule barre : couleurs, commenter, copier, supprimer, et ◀ ▶ pour déplacer le début ou la fin d\'une lettre ; la couleur choisie devient celle des prochains surlignages (conservée)',
+      'iPhone / iPad : toucher un surlignage affiche une seule barre : couleurs, commenter, copier, supprimer, et ◀ ▶ pour déplacer le début ou la fin d\'une lettre ; la couleur choisie devient celle des prochains surlignages (conservée) ; la barre se retire dès qu\'on tire une poignée, et un toucher sur le texte la rouvre',
       'iPhone / iPad : les poignées visent au-dessus du doigt et restent sur leur ligne tant que le doigt n\'en sort pas nettement',
       'Poignées pour ajuster le début et la fin d\'un surlignage, ou les coins d\'une zone (zones de toucher de 44 px sur iPhone / iPad, même pour un seul caractère) ; l\'ajustement ne fait plus clignoter la page',
       'Surligner une zone rectangulaire (plans, scans sans texte)',
@@ -115,6 +115,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.11.0',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : quand on tire une poignée pour allonger ou raccourcir un surlignage, la barre des couleurs disparaît pour ne pas gêner. Un toucher sur le texte surligné la fait réapparaître',
+    ],
+  },
+  {
     version: '1.10.2',
     date: '2026-12-17',
     modifications: [
@@ -139,14 +146,6 @@ export const HISTORIQUE = [
       'Toucher un surlignage : une seule barre (couleurs, commenter, copier, supprimer). Choisir une couleur la garde pour tous les prochains surlignages, même après fermeture de l\'application',
       'Ajustement plus précis au doigt : le point visé est au-dessus du doigt, la sélection reste sur sa ligne, et des boutons ◀ ▶ déplacent le début ou la fin d\'une lettre',
       'Menu Outils simplifié : « Lire et surligner » et « Surligner une zone (plan, scan) » ; plus de grande feuille « Surligner et commenter » qui se déplie toute seule',
-    ],
-  },
-  {
-    version: '1.8.1',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : la mini-barre de surlignage (couleurs, souligner, barrer, commenter, copier) n\'est plus cachée par le menu natif d\'iOS (Copier, Chercher, Traduire) : elle se place juste au-dessus de lui, ou sous les poignées bleues s\'il n\'y a pas la place',
-      'iPhone / iPad : la mini-barre tient sur deux lignes, jamais plus large que l\'écran, avec des boutons plus grands',
     ],
   },
 ];
