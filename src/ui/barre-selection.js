@@ -246,7 +246,18 @@ function initFiche() {
     if (nouveau) cacherFiche();
   });
   on('zoom', planifierPlacement);
-  visionneuse.addEventListener('scroll', planifierPlacement, { passive: true });
+  // Pendant le défilement, la barre s'efface (sinon elle tremble, car iOS signale le défilement après coup),
+  // puis réapparaît à sa nouvelle place dès que la page s'arrête.
+  let finDefilement = null;
+  visionneuse.addEventListener('scroll', () => {
+    if (!fiche || fiche.hidden) return;
+    fiche.classList.add('en-defilement');
+    clearTimeout(finDefilement);
+    finDefilement = setTimeout(() => {
+      placerFiche();
+      fiche.classList.remove('en-defilement');
+    }, 140);
+  }, { passive: true });
   window.addEventListener('resize', planifierPlacement);
 }
 

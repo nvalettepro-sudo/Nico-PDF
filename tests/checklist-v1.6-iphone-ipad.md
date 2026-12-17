@@ -76,6 +76,8 @@
 - [ ] **Surligner (version 1.10)** : appui long sur un mot → surligné aussitôt en jaune, **aucune palette** ; tirer une poignée : la sélection reste sur sa ligne tant que le doigt n'en sort pas nettement.
 - [ ] Toucher le surlignage → barre d'actions ; choisir le vert → tout le surlignage devient vert. Quitter puis rouvrir l'app : un nouvel appui long surligne **en vert**, sans rien demander.
 - [ ] ◀ ▶ (Début / Fin) : le surlignage bouge d'une lettre à chaque toucher. **Copier** : le texte est dans le presse-papiers.
+- [ ] Barre d'actions ouverte, **faire défiler la page** : la barre s'efface pendant le défilement (aucun tremblement) et réapparaît à sa place quand la page s'arrête.
+- [ ] **Pas de recouvrement** : surligner un mot, puis en surligner un autre juste avant et tirer sa poignée de fin vers le premier : elle s'arrête devant lui. Essayer ▶ au bord : message « Un autre surlignage commence ici ». Re-sélectionner un texte déjà surligné : « Ce texte est déjà surligné ».
 - [ ] **Outils → Surligner une zone** : tracer un rectangle sur un plan ou un scan ; la barre d'actions s'affiche ensuite.
 - [ ] **Appui long sur du texte déjà surligné** : aucune nouvelle portion n'est surlignée ; tout le surlignage est sélectionné (poignées) et une barre propose couleur, commentaire, suppression, sans cacher le texte.
 - [ ] Toucher un surlignage : même barre. Changer la couleur : tout le surlignage change. Toucher ailleurs : la barre disparaît.

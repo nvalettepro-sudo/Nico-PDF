@@ -47,7 +47,7 @@ export const FONCTIONS = [
   {
     theme: 'Surlignage et commentaires',
     elements: [
-      'Surligner, souligner ou barrer du texte sélectionné (6 couleurs)',
+      'Surligner, souligner ou barrer du texte sélectionné (6 couleurs) ; un texte ne peut appartenir qu\'à un seul surlignage (pas de recouvrement : les poignées et les flèches s\'arrêtent devant le voisin)',
       'Ordinateur : mini-barre au-dessus du texte sélectionné (mode Texte) : couleurs, souligner, barrer, commenter, copier',
       'iPhone / iPad : appui long sur un mot = surligné aussitôt, avec la couleur mémorisée et sans palette ; poignées pour ajuster',
       'Surlignage continu : chaque sélection est surlignée aussitôt (case de la mini-barre ou outil Surligner ; Échap pour arrêter)',
@@ -116,6 +116,22 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.13.0',
+    date: '2026-12-17',
+    modifications: [
+      'Un texte ne peut plus être surligné deux fois : plus de recouvrement ni de doublons. Une poignée ou une flèche ◀ ▶ s\'arrête devant le surlignage voisin (avec un message), et un nouveau surlignage (sélection, paragraphe) laisse de côté les parties déjà surlignées',
+      'Sélectionner un texte entièrement déjà surligné n\'ajoute rien et affiche « Ce texte est déjà surligné »',
+      'Un enchaînement rapide de surlignages ne peut plus en créer deux au même endroit',
+    ],
+  },
+  {
+    version: '1.12.2',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : la barre d\'actions d\'un surlignage ne tremble plus quand on fait défiler la page. Elle s\'efface pendant le défilement et réapparaît à sa nouvelle place dès que la page s\'arrête',
+    ],
+  },
+  {
     version: '1.12.1',
     date: '2026-12-17',
     modifications: [
@@ -129,20 +145,6 @@ export const HISTORIQUE = [
       'iPhone / iPad : sélecteur de paragraphes. Un appui prolongé sur du texte surligne le paragraphe entier ; le bouton ¶ de la barre d\'actions étend un surlignage au paragraphe (un second appui revient au mot)',
       'Le paragraphe est deviné d\'après la mise en page : interligne, taille du texte, puces, retraits de première ligne, colonnes. Il ne traverse jamais un saut de page',
       'Le résultat est un surlignage ordinaire : poignées, boutons ◀ ▶, couleur et commentaire fonctionnent comme d\'habitude',
-    ],
-  },
-  {
-    version: '1.11.1',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : les boutons ◀ ▶ (début / fin du surlignage) n\'affichent plus à tort le message « Le texte sous ce surlignage n\'est pas accessible » ; la lettre est retrouvée par sa position même quand Safari ne la renvoie pas',
-    ],
-  },
-  {
-    version: '1.11.0',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : quand on tire une poignée pour allonger ou raccourcir un surlignage, la barre des couleurs disparaît pour ne pas gêner. Un toucher sur le texte surligné la fait réapparaître',
     ],
   },
 ];
