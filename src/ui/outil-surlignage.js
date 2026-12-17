@@ -413,7 +413,11 @@ async function traiterSelection(e) {
     // Simple clic : sélectionne l'élément sous la souris (ou aucun)
     const pos = visionneuse.contains(e.target) ? positionDansPage(e) : null;
     // Au doigt : zone de toucher d'environ 18 pixels autour du surlignage (un seul caractère est très petit)
-    if (pos) choisir(annotationSousLePoint(pos.n, pos.px, pos.py, estTactile() ? 18 / etat.zoom : undefined));
+    if (pos) {
+      const touchee = annotationSousLePoint(pos.n, pos.px, pos.py, estTactile() ? 18 / etat.zoom : undefined);
+      choisir(touchee);
+      if (touchee && estTactile()) emit('fiche-annotation', touchee); // barre d'actions (couleur, commentaire, suppression)
+    }
     return;
   }
   // Mode Texte sans Alt : c'est la mini-barre qui propose de surligner (barre-selection.js)

@@ -4,9 +4,13 @@
 import { etat, on } from '../state.js';
 import { estTactile } from './disposition.js';
 import { COULEURS } from '../pdf/annotations.js';
-import { attendreAnnotation } from '../modifications.js';
+import {
+  attendreAnnotation, annotationsDeLaPage, modifierUneAnnotation, supprimerUneAnnotation,
+} from '../modifications.js';
+import { divPage, viewportPage, rectangleVersEcran } from '../pdf/render.js';
 import {
   reglages, memoriserReglages, plagesDeLaSelection, surlignerPlages, activerContinu, versCss,
+  rectsDesPlages, versPdf, choisir,
 } from './outil-surlignage.js';
 import { commenter } from './palette-modifications.js';
 import { icone } from './icones.js';
@@ -43,6 +47,7 @@ export function initBarreSelection(element) {
   on('outil', cacher);
   on('document', cacher);
   on('zoom', cacher);
+  initFiche();
 }
 
 /** Affiche la barre si du texte de la page est sélectionné. */
@@ -56,8 +61,31 @@ function montrerSiSelection() {
   const dansLesPages = element.closest('.textLayer') || element.querySelector?.('.textLayer') || element.closest('.zone-pages');
   if (!dansLesPages) return;
   plages = plagesDeLaSelection(selection);
+  // Appui long sur du texte déjà surligné (iPhone / iPad) : c'est l'élément entier qu'on veut modifier,
+  // pas une nouvelle portion de texte.
+  const existante = estTactile() ? annotationContenantSelection(plages) : null;
+  if (existante) {
+    selection.removeAllRanges();
+    choisir(existante);
+    montrerFiche(existante);
+    return;
+  }
   construire();
   placer(plage.getBoundingClientRect());
+}
+
+/** Surlignage existant qui contient toute la sélection (null sinon). */
+function annotationContenantSelection(listePlages) {
+  const parPage = rectsDesPlages(listePlages);
+  if (parPage.size !== 1) return null;
+  const [[n, rects]] = [...parPage];
+  if (!rects.length || !viewportPage(n)) return null;
+  const pdf = rects.map((r) => versPdf(n, r));
+  return annotationsDeLaPage(n).find((a) => !a.zone && pdf.every(([x1, y1, x2, y2]) => {
+    const cx = (x1 + x2) / 2;
+    const cy = (y1 + y2) / 2;
+    return a.rects.some(([ax1, ay1, ax2, ay2]) => cx >= ax1 - 1 && cx <= ax2 + 1 && cy >= ay1 - 1 && cy <= ay2 + 1);
+  })) ?? null;
 }
 
 function construire() {
@@ -170,4 +198,140 @@ async function copier() {
   }
   cacher();
   notifier('Texte copié.', 'succes', 1800);
+}
+
+// ---------- Barre d'actions d'un surlignage existant (iPhone / iPad) ----------
+// Un toucher sur un surlignage (ou un appui long sur son texte) le sélectionne en entier : cette barre propose
+// de changer sa couleur, de le commenter ou de le supprimer. Elle se place au-dessus ou en dessous, sans recouvrir le texte.
+
+let fiche = null;
+let annotationFiche = null;
+let placementPrevu = false;
+
+function initFiche() {
+  on('fiche-annotation', (a) => {
+    if (etat.outil === 'selection' && !etat.lectureSeule && a) montrerFiche(a);
+  });
+  on('annotation-choisie', (a) => {
+    if (!fiche || fiche.hidden) return;
+    if (!a) {
+      cacherFiche();
+    } else if (a.ref === annotationFiche?.ref) {
+      annotationFiche = a; // relue après une modification : on met à jour la couleur affichée
+      construireFiche();
+      planifierPlacement();
+    } else {
+      cacherFiche();
+    }
+  });
+  on('outil', cacherFiche);
+  on('document', ({ nouveau } = {}) => {
+    if (nouveau) cacherFiche();
+  });
+  on('zoom', planifierPlacement);
+  visionneuse.addEventListener('scroll', planifierPlacement, { passive: true });
+  window.addEventListener('resize', planifierPlacement);
+}
+
+function montrerFiche(a) {
+  if (!fiche) {
+    fiche = document.createElement('div');
+    fiche.className = 'barre-selection fiche-annotation';
+    fiche.setAttribute('role', 'toolbar');
+    fiche.setAttribute('aria-label', 'Modifier le surlignage');
+    fiche.addEventListener('mousedown', (e) => e.preventDefault());
+    fiche.addEventListener('click', surClicFiche);
+    document.body.append(fiche);
+  }
+  cacher(); // la mini-barre de nouvelle sélection n'a plus lieu d'être
+  annotationFiche = a;
+  construireFiche();
+  fiche.hidden = false;
+  planifierPlacement();
+}
+
+function cacherFiche() {
+  if (fiche) fiche.hidden = true;
+  annotationFiche = null;
+}
+
+/** Index de la couleur de l'annotation dans COULEURS (la plus proche). */
+function indexCouleur(a) {
+  let meilleur = -1;
+  let ecart = 0.08;
+  COULEURS.forEach((c, i) => {
+    const e = Math.max(...c.rvb.map((v, k) => Math.abs(v - (a.couleur?.[k] ?? 0))));
+    if (e < ecart) {
+      ecart = e;
+      meilleur = i;
+    }
+  });
+  return meilleur;
+}
+
+function construireFiche() {
+  const actuel = indexCouleur(annotationFiche);
+  fiche.innerHTML = `
+    <div class="groupe-couleurs">
+      ${COULEURS.map((c, i) => `
+        <button type="button" class="pastille-couleur${i === actuel ? ' actif' : ''}" data-couleur="${i}"
+          title="Changer en ${c.nom.toLowerCase()}" aria-label="Changer en ${c.nom.toLowerCase()}"
+          style="--couleur: ${versCss(c.rvb)}"></button>`).join('')}
+    </div>
+    <button type="button" class="btn-icone petit" data-action="commenter" title="Commenter">${icone('bulle')}</button>
+    <button type="button" class="btn-icone petit" data-action="supprimer" title="Supprimer (récupérable dans la corbeille)">${icone('corbeille')}</button>
+    <button type="button" class="btn-icone petit" data-action="fermer" title="Fermer" aria-label="Fermer">${icone('fermer')}</button>`;
+}
+
+async function surClicFiche(e) {
+  const cible = e.target.closest('[data-couleur], [data-action]');
+  const a = annotationFiche;
+  if (!cible || !a) return;
+  if (cible.dataset.couleur !== undefined) {
+    await modifierUneAnnotation(a, { couleur: COULEURS[Number(cible.dataset.couleur)].rvb }, 'Couleur changée.');
+  } else if (cible.dataset.action === 'commenter') {
+    await commenter(a);
+  } else if (cible.dataset.action === 'supprimer') {
+    await supprimerUneAnnotation(a);
+  } else {
+    cacherFiche();
+    choisir(null);
+  }
+}
+
+function planifierPlacement() {
+  if (placementPrevu || !fiche || fiche.hidden) return;
+  placementPrevu = true;
+  requestAnimationFrame(() => {
+    placementPrevu = false;
+    placerFiche();
+  });
+}
+
+/** Place la barre au-dessus du surlignage, ou en dessous s'il n'y a pas la place (poignées comprises). */
+function placerFiche() {
+  const a = annotationFiche;
+  const div = a && divPage(a.page);
+  const vue = a && viewportPage(a.page);
+  if (!fiche || fiche.hidden || !div || !vue) return;
+  const boite = div.getBoundingClientRect();
+  const ecran = a.rects.map((r) => rectangleVersEcran(vue, r));
+  const g = Math.min(...ecran.map((r) => r[0])) + boite.left;
+  const d = Math.max(...ecran.map((r) => r[2])) + boite.left;
+  const haut = Math.min(...ecran.map((r) => r[1])) + boite.top;
+  const bas = Math.max(...ecran.map((r) => r[3])) + boite.top;
+  const basse = document.querySelector('.barre-basse');
+  const limiteBasse = (basse && basse.offsetHeight ? basse.getBoundingClientRect().top : window.innerHeight) - 8;
+  if (bas < 60 || haut > limiteBasse) {
+    fiche.style.visibility = 'hidden'; // le surlignage est sorti de l'écran
+    return;
+  }
+  fiche.style.visibility = '';
+  const l = fiche.offsetWidth;
+  const h = fiche.offsetHeight;
+  const x = Math.max(8, Math.min((g + d) / 2 - l / 2, window.innerWidth - l - 8));
+  let y = haut - h - HAUTEUR_POIGNEES_IOS;
+  if (y < 60) y = bas + HAUTEUR_POIGNEES_IOS + 6;
+  fiche.style.left = `${x}px`;
+  fiche.style.top = `${Math.max(8, Math.min(y, limiteBasse - h))}px`;
 }

@@ -1,7 +1,7 @@
 // Palette « Modifications » (onglet du panneau gauche) : liste de tout ce qui a été ajouté au document.
 // Sections : surlignages, surlignages commentés, retouches de texte, corbeille.
 // Clic sur un élément : la vue se place dessus et il clignote. Poubelle : suppression (récupérable).
-import { etat, on } from '../state.js';
+import { etat, on, emit } from '../state.js';
 import { montrerZone } from '../pdf/render.js';
 import {
   inventaire, corbeille, supprimerUneAnnotation, modifierUneAnnotation, restaurer, viderCorbeille,
@@ -196,7 +196,11 @@ function allerA(a) {
   // Laisse le temps au défilement (et au mode page simple) de s'appliquer
   requestAnimationFrame(() => faireClignoter(a.page, a.rects));
   // Les poignées d'ajustement apparaissent (outils Surligner et Texte)
-  if (['surlignage', 'selection'].includes(etat.outil) && a.ref && !etat.lectureSeule) choisir(a);
+  if (['surlignage', 'selection'].includes(etat.outil) && a.ref && !etat.lectureSeule) {
+    choisir(a);
+    // Attend la fin du défilement avant d'afficher la barre d'actions (iPhone / iPad)
+    if (estTactile()) setTimeout(() => emit('fiche-annotation', a), 450);
+  }
 }
 
 /** Fenêtre de saisie du commentaire d'une annotation. */

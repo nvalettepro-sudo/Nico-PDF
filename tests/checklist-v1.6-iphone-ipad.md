@@ -67,6 +67,8 @@
 - [ ] Réduire un surlignage à **une seule lettre**, puis le rallonger : les deux poignées restent faciles à attraper (début à gauche du trait, fin à droite).
 - [ ] Toucher à côté d'un surlignage d'une seule lettre : ses poignées réapparaissent.
 - [ ] Sélectionner du texte (appui long) : la mini-barre de couleurs s'affiche **sans être cachée** par le menu iOS (Copier, Chercher, Traduire), tient dans l'écran et ses boutons se touchent facilement.
+- [ ] **Appui long sur du texte déjà surligné** : aucune nouvelle portion n'est surlignée ; tout le surlignage est sélectionné (poignées) et une barre propose couleur, commentaire, suppression, sans cacher le texte.
+- [ ] Toucher un surlignage : même barre. Changer la couleur : tout le surlignage change. Toucher ailleurs : la barre disparaît.
 - [ ] **Outils → Mes surlignages** : la palette « Modifs » s'ouvre ; toucher une ligne ferme la liste et affiche le surlignage avec ses poignées.
 
 ## 7. Mémoire
