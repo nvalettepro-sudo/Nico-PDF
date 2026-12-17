@@ -13,6 +13,7 @@ import {
   rectsDesPlages, versPdf, choisir,
 } from './outil-surlignage.js';
 import { ajusterBout } from './poignees.js';
+import { etendreAuParagraphe } from './paragraphe.js';
 import { commenter } from './palette-modifications.js';
 import { icone } from './icones.js';
 import { notifier } from './dialogues.js';
@@ -296,6 +297,7 @@ function construireFiche() {
     </div>
     <button type="button" class="btn-icone petit" data-action="commenter" title="Commenter">${icone('bulle')}</button>
     ${annotationFiche.zone ? '' : `<button type="button" class="btn-icone petit" data-action="copier" title="Copier le texte">${icone('copier')}</button>`}
+    ${annotationFiche.zone ? '' : '<button type="button" class="btn-icone petit" data-action="paragraphe" title="Étendre au paragraphe (un second appui revient en arrière)" aria-label="Étendre au paragraphe">¶</button>'}
     <button type="button" class="btn-icone petit" data-action="supprimer" title="Supprimer (récupérable dans la corbeille)">${icone('corbeille')}</button>
     <button type="button" class="btn-icone petit" data-action="fermer" title="Fermer" aria-label="Fermer">${icone('fermer')}</button>
     ${annotationFiche.zone ? '' : `
@@ -322,6 +324,8 @@ async function surClicFiche(e) {
     await modifierUneAnnotation(a, { couleur: COULEURS[reglages.couleur].rvb }, 'Couleur changée (gardée pour les prochains).');
   } else if (cible.dataset.action === 'copier') {
     await copierTexte(a.extrait);
+  } else if (cible.dataset.action === 'paragraphe') {
+    await etendreAuParagraphe(a);
   } else if (cible.dataset.action === 'commenter') {
     await commenter(a);
   } else if (cible.dataset.action === 'supprimer') {
