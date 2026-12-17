@@ -27,6 +27,7 @@ let visionneuse;
 export const reglages = { type: 'surligner', couleur: 0 };
 let choisie = null; // annotation sélectionnée (modifiable dans le panneau)
 let refAChoisir = null; // annotation tout juste créée, à sélectionner dès qu'elle est relue
+let zoneAMontrer = null; // zone tout juste tracée (iPhone / iPad) : barre d'actions à afficher
 let trace = null; // zone en cours de tracé
 let bulle = null;
 let survolPrevu = false;
@@ -44,6 +45,8 @@ export function initSurlignage(element) {
   if (!COULEURS[reglages.couleur]) reglages.couleur = 0;
 
   on('outil', (outil) => {
+    // iPhone / iPad : le type « Zone » ne sert que dans l'outil « Surligner une zone » ; ailleurs on surligne du texte
+    if (estTactile() && outil !== 'surlignage' && reglages.type === 'zone') reglages.type = 'surligner';
     if (outil === 'surlignage') ouvrirPanneau();
     else if (panneau.querySelector('.panneau-surlignage')) fermerPanneau();
     else if (outil !== 'selection') choisir(null);
@@ -70,6 +73,14 @@ export function initSurlignage(element) {
     if (continu && !estTactile() && !etat.lectureSeule && etat.outil !== 'surlignage') choisirOutil('surlignage');
   });
   on('inventaire', () => {
+    // Zone tout juste tracée au doigt : sa barre d'actions s'affiche dès qu'elle est relue
+    if (zoneAMontrer) {
+      const zone = annotationParRef(zoneAMontrer);
+      if (zone) {
+        zoneAMontrer = null;
+        emit('fiche-annotation', zone);
+      }
+    }
     if (refAChoisir) {
       const nouvelle = annotationParRef(refAChoisir);
       if (nouvelle) {
@@ -264,7 +275,7 @@ function majConsigne() {
   consigne.textContent = reglages.type === 'zone'
     ? 'Tracez un rectangle sur la page (utile pour les plans et les scans, sans texte sélectionnable).'
     : (estTactile()
-      ? 'Appuyez longuement sur un mot : il est marqué dès que vous relevez le doigt. Tirez ensuite les poignées pour l\'allonger. Touchez un élément existant pour le commenter. Bouton ✕ : retour à la lecture.'
+      ? 'Appuyez longuement sur un mot : il est surligné. Tirez ensuite les poignées pour l\'ajuster, ou touchez-le pour changer sa couleur. Bouton ✕ : retour à la lecture.'
       : 'Sélectionnez du texte sur la page : il est marqué dès que vous relâchez la souris. Cliquez sur un élément existant pour le commenter.');
 }
 
@@ -519,7 +530,10 @@ async function finZone() {
     const a = annotationParRef(ref);
     if (a) {
       refAChoisir = null;
-      choisir(a, { focus: true });
+      choisir(a, { focus: !estTactile() });
+      if (estTactile()) emit('fiche-annotation', a);
+    } else if (estTactile()) {
+      zoneAMontrer = ref;
     }
   }
 }

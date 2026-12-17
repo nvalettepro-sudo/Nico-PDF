@@ -564,3 +564,29 @@ html.tactile .barre-selection .btn-icone.petit {
 html.tactile .barre-selection .case-continu {
   min-height: 40px;
 }
+
+/* ---------- Surlignage simplifié (iPhone / iPad) ---------- */
+/* L'outil « zone » n'a plus ni choix de type ni fiche dans la feuille : tout passe par la barre d'actions. */
+html.tactile .panneau-surlignage .choix-type,
+html.tactile .panneau-surlignage .annotation-choisie {
+  display: none !important;
+}
+
+/* Ajustement d'une lettre : boutons ◀ ▶ du début et de la fin */
+.fiche-annotation .reglage-bouts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-basis: 100%;
+  gap: 4px;
+  color: var(--texte-2);
+  font-size: 12px;
+}
+
+.fiche-annotation .reglage-bouts .etiquette {
+  margin: 0 4px 0 10px;
+}
+
+.fiche-annotation .reglage-bouts .btn-icone {
+  font-size: 13px;
+}

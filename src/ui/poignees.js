@@ -9,6 +9,12 @@ import {
   rectsDesPlages, fusionnerParLigne, versPdf, versCss, signalerRedimension,
 } from './outil-surlignage.js';
 import { notifier } from './dialogues.js';
+import { estTactile } from './disposition.js';
+
+// Au doigt : le point visé est placé un peu au-dessus du doigt (le pouce cache sinon la lettre visée),
+// et on reste sur la ligne en cours tant que le doigt n'en sort pas nettement.
+const DECALAGE_DOIGT = 26; // pixels
+const TOLERANCE_LIGNE = 0.7; // en hauteurs de ligne, de part et d'autre de la ligne
 
 let visionneuse;
 let courante = null; // annotation dont les poignées sont affichées
@@ -141,6 +147,9 @@ function commencer(e) {
     const ref = poignee.dataset.bout === 'debut' ? rects[rects.length - 1] : rects[0];
     const x = poignee.dataset.bout === 'debut' ? ref.d - 1.5 : ref.g + 1.5;
     visionneuse.classList.add('redimension');
+    // Ligne où se trouve le bout déplacé (pour ne pas sauter sur la ligne voisine)
+    const bout = poignee.dataset.bout === 'debut' ? rects[0] : rects[rects.length - 1];
+    glisse.ligne = { h: boite.top + bout.h, b: boite.top + bout.b };
     glisse.fixe = positionTexte(boite.left + x, boite.top + (ref.h + ref.b) / 2, a.page);
     if (!glisse.fixe) {
       visionneuse.classList.remove('redimension');
@@ -171,14 +180,32 @@ function deplacer(e) {
     }];
     if (rects[0].d - rects[0].g < 4 || rects[0].b - rects[0].h < 4) return;
   } else {
-    const mobile = positionTexte(e.clientX, e.clientY, a.page);
+    const mobile = positionVisee(e);
     if (!mobile) return; // entre deux lignes : on garde le dernier aperçu
     const brut = rectsDesPlages([plageEntre(glisse.fixe, mobile)]).get(a.page) ?? [];
     if (!brut.length) return;
     rects = fusionnerParLigne(brut);
+    // Mémorise la ligne du bout déplacé
+    const lignes = [...rects].sort((r1, r2) => ((Math.abs(r1.h - r2.h) > Math.min(r1.b - r1.h, r2.b - r2.h) / 2) ? r1.h - r2.h : r1.g - r2.g));
+    const bout = glisse.poignee.dataset.bout === 'debut' ? lignes[0] : lignes[lignes.length - 1];
+    glisse.ligne = { h: boite.top + bout.h, b: boite.top + bout.b };
   }
   glisse.rects = rects;
   apercu(a, rects);
+}
+
+/** Position du texte visée par le doigt ou la souris (avec décalage et ligne « collante » sur écran tactile). */
+function positionVisee(e) {
+  let y = e.clientY;
+  if (estTactile()) {
+    y -= DECALAGE_DOIGT;
+    const { ligne } = glisse;
+    if (ligne) {
+      const marge = (ligne.b - ligne.h) * TOLERANCE_LIGNE;
+      if (y >= ligne.h - marge && y <= ligne.b + marge) y = (ligne.h + ligne.b) / 2;
+    }
+  }
+  return positionTexte(e.clientX, y, glisse.a.page);
 }
 
 function apercu(a, rects) {
@@ -219,4 +246,61 @@ function annuler() {
   nettoyer();
   glisse = null;
   dessiner();
+}
+
+// ---------- Ajustement d'une lettre à la fois (boutons ◀ ▶ de la barre d'actions) ----------
+
+/** Déplace une position de texte de `delta` caractères (en passant au morceau de texte voisin si besoin). */
+function deplacerPosition(pos, delta) {
+  const racine = pos.noeud.parentElement?.closest('.textLayer');
+  if (!racine) return null;
+  const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  marcheur.currentNode = pos.noeud;
+  let noeud = pos.noeud;
+  let decalage = pos.decalage + delta;
+  while (decalage < 0 || decalage > noeud.length) {
+    if (decalage < 0) {
+      const precedent = marcheur.previousNode();
+      if (!precedent) return null;
+      noeud = precedent;
+      decalage += noeud.length;
+    } else {
+      const suivant = marcheur.nextNode();
+      if (!suivant) return null;
+      decalage -= noeud.length;
+      noeud = suivant;
+    }
+  }
+  return { noeud, decalage };
+}
+
+/**
+ * Déplace le début ou la fin d'un surlignage de texte d'un caractère.
+ * @param {'debut'|'fin'} bout
+ * @param {number} delta -1 vers la gauche, +1 vers la droite
+ * @returns {Promise<boolean>}
+ */
+export async function ajusterBout(a, bout, delta) {
+  const div = divPage(a.page);
+  const rects = a.zone ? [] : rectsEcran(a);
+  if (!div || !rects.length) return false;
+  const boite = div.getBoundingClientRect();
+  const premier = rects[0];
+  const dernier = rects[rects.length - 1];
+  // Les poignées et le calque d'outil recouvrent le texte : on les rend transparents aux touchers le temps de la mesure
+  visionneuse.classList.add('redimension');
+  // À 0,35 px du bord : dans la moitié extérieure de la première / dernière lettre, même si c'est un espace étroit
+  const debut = positionTexte(boite.left + premier.g + 0.35, boite.top + (premier.h + premier.b) / 2, a.page);
+  const fin = positionTexte(boite.left + dernier.d - 0.35, boite.top + (dernier.h + dernier.b) / 2, a.page);
+  visionneuse.classList.remove('redimension');
+  if (!debut || !fin) {
+    notifier('Le texte sous ce surlignage n\'est pas accessible : impossible de l\'ajuster ici.', 'attention');
+    return false;
+  }
+  const cible = deplacerPosition(bout === 'debut' ? debut : fin, delta);
+  if (!cible) return false;
+  const brut = rectsDesPlages([bout === 'debut' ? plageEntre(cible, fin) : plageEntre(debut, cible)]).get(a.page) ?? [];
+  if (!brut.length) return false; // il doit rester au moins une lettre
+  const nouveaux = fusionnerParLigne(brut).map((r) => versPdf(a.page, r));
+  return modifierUneAnnotation(a, { rects: nouveaux });
 }
