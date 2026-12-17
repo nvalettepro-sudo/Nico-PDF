@@ -5,6 +5,8 @@
 //   4. confidentiel.pdf   : 1 page dont le texte « Dupont » apparaît aussi dans un signet, les métadonnées
 //                           (titre, sujet, mots-clés, XMP), un commentaire et une vignette de page
 //                           (pour tester la version définitive)
+//   5. paragraphes.pdf   : 1 page pour le sélecteur de paragraphes (titre, 2 paragraphes séparés par un vide, puces
+//                           serrées, 2 paragraphes à retrait de première ligne sans vide, 2 colonnes)
 // Les fichiers sont déjà fournis dans le dépôt ; ce script sert seulement à les recréer.
 // Pour n'en recréer qu'un : node scripts/creer-fixtures.mjs confidentiel
 // Le PDF scanné nécessite Playwright (navigateur automatisé), utilisé pour dessiner l'image.
@@ -208,12 +210,62 @@ async function confidentiel() {
   return doc.save();
 }
 
+async function paragraphes() {
+  const doc = await PDFDocument.create();
+  doc.setTitle('Test paragraphes');
+  const page = doc.addPage([612, 792]);
+  const f = await doc.embedFont(StandardFonts.Helvetica);
+  const g = await doc.embedFont(StandardFonts.HelveticaBold);
+  const ecrire = (t, x, y, police = f, taille = 11) => page.drawText(t, { x, y, size: taille, font: police, color: rgb(0, 0, 0) });
+  let y = 740;
+  ecrire('Note de synthèse', 72, y, g, 20);
+  y -= 34;
+  const bloc = (lignes, x = 72, pas = 14) => {
+    for (const l of lignes) { ecrire(l, x, y); y -= pas; }
+  };
+  // A : 5 lignes, puis un vide
+  bloc(['Alpha. Le projet concerne la réhabilitation lourde d\'un immeuble de bureaux', 'situé au centre de Bordeaux. Les façades sur rue sont conservées et restaurées,',
+    'tandis que la toiture est entièrement reprise avec une isolation par l\'extérieur.', 'Les menuiseries sont remplacées par des modèles à rupture de pont thermique,',
+    'et les études sont conduites en maquette numérique du début à la fin.']);
+  y -= 12;
+  // B : 4 lignes
+  bloc(['Bravo. Le planning prévoit une phase de conception de six mois, suivie d\'une', 'consultation des entreprises puis d\'un chantier de dix-huit mois. Chaque jalon',
+    'donne lieu à un contrôle qualité de la maquette avant tout échange avec les', 'partenaires, afin de limiter les reprises et les écarts de coordination.']);
+  y -= 20;
+  ecrire('Points clés', 72, y, g, 13);
+  y -= 22;
+  // Puces serrées (aucun vide entre elles) : texte décalé après la puce
+  for (const [marque, l1, l2] of [['Charlie', 'Premier point : respecter le calendrier de livraison', 'des plans d\'exécution.'],
+    ['Delta', 'Deuxième point : vérifier les réservations avant', 'chaque coulage.'], ['Echo', 'Troisième point : archiver les échanges validés', 'dans le dossier partagé.']]) {
+    ecrire('•', 72, y);
+    ecrire(`${marque} - ${l1}`, 90, y);
+    y -= 14;
+    ecrire(l2, 90, y);
+    y -= 14;
+  }
+  y -= 14;
+  // Deux paragraphes à retrait de première ligne, sans vide entre eux
+  ecrire('Foxtrot. Premier paragraphe retiré : le texte commence', 96, y); y -= 14;
+  ecrire('plus à droite, puis revient à la marge pour finir la phrase', 72, y); y -= 14;
+  ecrire('de manière tout à fait ordinaire.', 72, y); y -= 14;
+  ecrire('Golf. Second paragraphe retiré qui suit immédiatement le premier', 96, y); y -= 14;
+  ecrire('sans aucune ligne vide, avec seulement le retrait pour le distinguer.', 72, y); y -= 28;
+  // Deux colonnes
+  const hautColonnes = y;
+  for (const [x, mot] of [[72, 'Hotel'], [345, 'India']]) {
+    y = hautColonnes;
+    bloc([`${mot}. Texte de la colonne qui contient quelques mots`, 'de remplissage pour former un paragraphe de', 'quatre lignes bien alignées avec sa voisine,', 'sans jamais se mélanger avec elle.'], x);
+  }
+  return doc.save();
+}
+
 const demandes = process.argv.slice(2);
 const fabriques = {
   'texte-simple.pdf': texteSimple,
   'signets.pdf': signets,
   'scan.pdf': scan,
   'confidentiel.pdf': confidentiel,
+  'paragraphes.pdf': paragraphes,
 };
 const fichiers = [];
 for (const [nom, fabrique] of Object.entries(fabriques)) {

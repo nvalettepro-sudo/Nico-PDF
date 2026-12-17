@@ -590,3 +590,10 @@ html.tactile .panneau-surlignage .annotation-choisie {
 .fiche-annotation .reglage-bouts .btn-icone {
   font-size: 13px;
 }
+
+/* Bouton « ¶ » (étendre au paragraphe) de la barre d'actions d'un surlignage */
+.fiche-annotation [data-action='paragraphe'] {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}

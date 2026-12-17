@@ -53,6 +53,7 @@ export const FONCTIONS = [
       'Surlignage continu : chaque sélection est surlignée aussitôt (case de la mini-barre ou outil Surligner ; Échap pour arrêter)',
       'Alt + sélection (mode Texte) : surlignage immédiat',
       'iPhone / iPad : toucher un surlignage affiche une seule barre : couleurs, commenter, copier, supprimer, et ◀ ▶ pour déplacer le début ou la fin d\'une lettre ; la couleur choisie devient celle des prochains surlignages (conservée) ; la barre se retire dès qu\'on tire une poignée, et un toucher sur le texte la rouvre',
+      'iPhone / iPad : surligner un paragraphe entier : bouton ¶ de la barre d\'actions d\'un surlignage (un second appui revient en arrière), ou appui prolongé (environ 1,2 s) sur le texte ; le paragraphe est deviné d\'après l\'interligne, la taille du texte, les puces, les retraits et les colonnes, et ne traverse jamais deux pages',
       'iPhone / iPad : les poignées visent au-dessus du doigt et restent sur leur ligne tant que le doigt n\'en sort pas nettement',
       'Poignées pour ajuster le début et la fin d\'un surlignage, ou les coins d\'une zone (zones de toucher de 44 px sur iPhone / iPad, même pour un seul caractère) ; l\'ajustement ne fait plus clignoter la page',
       'Surligner une zone rectangulaire (plans, scans sans texte)',
@@ -115,6 +116,15 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.12.0',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : sélecteur de paragraphes. Un appui prolongé sur du texte surligne le paragraphe entier ; le bouton ¶ de la barre d\'actions étend un surlignage au paragraphe (un second appui revient au mot)',
+      'Le paragraphe est deviné d\'après la mise en page : interligne, taille du texte, puces, retraits de première ligne, colonnes. Il ne traverse jamais un saut de page',
+      'Le résultat est un surlignage ordinaire : poignées, boutons ◀ ▶, couleur et commentaire fonctionnent comme d\'habitude',
+    ],
+  },
+  {
     version: '1.11.1',
     date: '2026-12-17',
     modifications: [
@@ -135,14 +145,6 @@ export const HISTORIQUE = [
       'iPhone : la page ne saute plus quand on touche un surlignage ou le texte : le texte reste exactement où il est',
       'Toucher un surlignage ouvre sa barre d\'actions sans masquer les barres de l\'application ; toucher ailleurs ferme seulement la barre d\'actions',
       'Masquer ou afficher les barres (toucher la page) ne déplace plus le texte ; la position de lecture n\'est plus recalée sur le haut de la page',
-    ],
-  },
-  {
-    version: '1.10.1',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : la page ne glisse plus sur le côté (bande noire) pendant la sélection du texte et le surlignage : elle reste dans la largeur de l\'écran',
-      'Un PDF qui contient une page paysage ne rend plus les autres pages déplaçables latéralement ; le glissement latéral reste libre quand on zoome ou sur la page large',
     ],
   },
 ];

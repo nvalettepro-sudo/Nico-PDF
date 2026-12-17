@@ -21,6 +21,7 @@ import { initSurlignage } from './ui/outil-surlignage.js';
 import { initPalette } from './ui/palette-modifications.js';
 import { initBarreSelection } from './ui/barre-selection.js';
 import { initPoignees } from './ui/poignees.js';
+import { initParagraphe } from './ui/paragraphe.js';
 import { signalerErreur } from './ui/dialogues.js';
 import { initMiseAJour } from './mise-a-jour.js';
 import { initDisposition } from './ui/disposition.js';
@@ -45,6 +46,7 @@ function demarrer() {
   initPalette();
   initBarreSelection(visionneuse);
   initPoignees(visionneuse);
+  initParagraphe();
   initBarreOutils();
   initInterfaceTactile();
   initBarreAdaptative();
