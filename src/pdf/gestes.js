@@ -103,7 +103,7 @@ export function initGestes(visionneuse) {
     attenteSimple = setTimeout(() => {
       dernierToucher = null;
       // Toucher simple : bascule de la lecture plein écran (seulement en lecture, sans sélection en cours)
-      if (etat.outil === 'selection' && window.getSelection()?.isCollapsed !== false) emit('toucher-page');
+      if (etat.outil === 'selection' && window.getSelection()?.isCollapsed !== false) emit('toucher-page', { x: fin.clientX, y: fin.clientY });
     }, DELAI_DOUBLE);
   }, { passive: false });
 

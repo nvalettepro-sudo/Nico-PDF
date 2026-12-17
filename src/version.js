@@ -115,6 +115,15 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.10.2',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone : la page ne saute plus quand on touche un surlignage ou le texte : le texte reste exactement où il est',
+      'Toucher un surlignage ouvre sa barre d\'actions sans masquer les barres de l\'application ; toucher ailleurs ferme seulement la barre d\'actions',
+      'Masquer ou afficher les barres (toucher la page) ne déplace plus le texte ; la position de lecture n\'est plus recalée sur le haut de la page',
+    ],
+  },
+  {
     version: '1.10.1',
     date: '2026-12-17',
     modifications: [
@@ -130,15 +139,6 @@ export const HISTORIQUE = [
       'Toucher un surlignage : une seule barre (couleurs, commenter, copier, supprimer). Choisir une couleur la garde pour tous les prochains surlignages, même après fermeture de l\'application',
       'Ajustement plus précis au doigt : le point visé est au-dessus du doigt, la sélection reste sur sa ligne, et des boutons ◀ ▶ déplacent le début ou la fin d\'une lettre',
       'Menu Outils simplifié : « Lire et surligner » et « Surligner une zone (plan, scan) » ; plus de grande feuille « Surligner et commenter » qui se déplie toute seule',
-    ],
-  },
-  {
-    version: '1.9.0',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : un toucher sur un surlignage, ou un appui long sur son texte, le sélectionne en entier et affiche une barre d\'actions : changer la couleur, commenter, supprimer',
-      'La barre se place au-dessus ou en dessous du surlignage, sans recouvrir son texte, et suit le défilement',
-      'Plus de nouvelle portion surlignée par erreur quand on appuie longuement sur du texte déjà surligné',
     ],
   },
   {
