@@ -68,12 +68,24 @@ export function limiterPosition(fixe, mobile, n, refIgnoree) {
     g: r.g + boite.left, h: r.h + boite.top, d: r.d + boite.left, b: r.b + boite.top,
   }));
   const dans = (x, y) => clients.some((r) => x > r.g && x < r.d && y > r.h && y < r.b);
+  // Ce que le surlignage couvre déjà lui appartient : seul le texte NOUVEAU qu'il toucherait compte.
+  // (Indispensable pour les anciens doublons : un surlignage superposé à un autre doit pouvoir être ajusté.)
+  const vue = viewportPage(n);
+  const propres = (annotationsDeLaPage(n).find((a) => a.ref === refIgnoree)?.rects ?? []).map((r) => {
+    const [g, h, d, b] = rectangleVersEcran(vue, r);
+    return {
+      g: g + boite.left, h: h + boite.top, d: d + boite.left, b: b + boite.top,
+    };
+  });
+  const danslesSiens = (x, y) => propres.some((r) => x > r.g && x < r.d && y > r.h && y < r.b);
   const mesure = document.createRange();
   const caracterePris = (noeud, i) => {
     mesure.setStart(noeud, i);
     mesure.setEnd(noeud, i + 1);
     const r = mesure.getBoundingClientRect();
-    return r.width > 0 && dans((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    const cx = (r.left + r.right) / 2;
+    const cy = (r.top + r.bottom) / 2;
+    return r.width > 0 && dans(cx, cy) && !danslesSiens(cx, cy);
   };
   // Le morceau de texte entier est-il loin de tout surlignage ? (évite de tout mesurer lettre à lettre)
   const noeudLibre = (noeud) => {
