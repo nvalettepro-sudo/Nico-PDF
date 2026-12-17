@@ -67,6 +67,7 @@
 - [ ] Réduire un surlignage à **une seule lettre**, puis le rallonger : les deux poignées restent faciles à attraper (début à gauche du trait, fin à droite).
 - [ ] Toucher à côté d'un surlignage d'une seule lettre : ses poignées réapparaissent.
 - [ ] Sélectionner du texte (appui long) : la mini-barre de couleurs s'affiche **sans être cachée** par le menu iOS (Copier, Chercher, Traduire), tient dans l'écran et ses boutons se touchent facilement.
+- [ ] **Page stable (1.10.1)** : faire plusieurs surlignages (appui long, poignées jusqu'aux bords de l'écran) : la page ne glisse jamais sur le côté, aucune bande noire. Après un pincement pour zoomer, le glissement latéral fonctionne de nouveau.
 - [ ] **Surligner (version 1.10)** : appui long sur un mot → surligné aussitôt en jaune, **aucune palette** ; tirer une poignée : la sélection reste sur sa ligne tant que le doigt n'en sort pas nettement.
 - [ ] Toucher le surlignage → barre d'actions ; choisir le vert → tout le surlignage devient vert. Quitter puis rouvrir l'app : un nouvel appui long surligne **en vert**, sans rien demander.
 - [ ] ◀ ▶ (Début / Fin) : le surlignage bouge d'une lettre à chaque toucher. **Copier** : le texte est dans le presse-papiers.

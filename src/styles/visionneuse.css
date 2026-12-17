@@ -9,6 +9,14 @@
   outline: none;
   /* Réserve toujours la place de la barre de défilement : le zoom « largeur » reste stable */
   scrollbar-gutter: stable;
+  /* Pas d'effet élastique (bande noire) en butée, surtout sur iPhone / iPad */
+  overscroll-behavior: none;
+}
+
+/* Quand la page tient dans la largeur, aucun glissement latéral n'est permis (voir render.js) */
+.visionneuse.sans-defilement-horizontal {
+  overflow-x: hidden;
+  touch-action: pan-y;
 }
 
 .zone-pages {
@@ -34,6 +42,8 @@
   background: #fff;
   box-shadow: var(--ombre-page);
   overflow: hidden;
+  /* « clip » ne peut jamais être défilé, même par la sélection de texte d'iOS */
+  overflow: clip;
   --user-unit: 1;
   --scale-round-x: 1px;
   --scale-round-y: 1px;

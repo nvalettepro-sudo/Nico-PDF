@@ -40,6 +40,17 @@ export function initVisionneuse(element) {
 
   conteneur.addEventListener('scroll', () => detecterPageCourante(), { passive: true });
 
+  // Garde-fou : pendant une sélection de texte, iOS peut faire glisser la page sur le côté
+  // (bande noire). Si la page tient dans la largeur, ou si une page défile sur elle-même, on remet en place.
+  conteneur.addEventListener('scroll', (e) => {
+    const cible = e.target;
+    if (cible !== conteneur) {
+      if (cible.classList?.contains('page')) { cible.scrollLeft = 0; cible.scrollTop = 0; }
+    } else if (conteneur.classList.contains('sans-defilement-horizontal')) {
+      recentrerHorizontalement();
+    }
+  }, { capture: true, passive: true });
+
   // Zoom avec Ctrl + molette
   conteneur.addEventListener('wheel', (e) => {
     if (!etat.pdf) return;
@@ -68,6 +79,7 @@ export function initVisionneuse(element) {
     clearTimeout(attente);
     attente = setTimeout(() => {
       if (etat.pdf && etat.modeZoom !== 'libre') appliquerMiseEnPage();
+      else verrouillerDefilementHorizontal();
     }, 120);
   }).observe(conteneur);
 
@@ -215,8 +227,26 @@ function appliquerMiseEnPage({ ancre = lireAncre() } = {}) {
   if (etat.modeZoom !== 'libre') {
     conteneur.scrollLeft = Math.max(0, (conteneur.scrollWidth - conteneur.clientWidth) / 2);
   }
+  verrouillerDefilementHorizontal();
   emit('zoom', etat.zoom);
   planifierRendu();
+}
+
+/** Interdit le glissement latéral tant que les pages tiennent dans la largeur de l'écran. */
+function verrouillerDefilementHorizontal() {
+  const div = divs[etat.pageCourante - 1];
+  const colonnes = etat.modeAffichage === 'double' ? 2 : 1;
+  // On regarde la page affichée (et non tout le document) : un PDF contenant une page
+  // paysage ne doit pas rendre les pages portrait déplaçables sur le côté.
+  const tient = !div || div.offsetWidth * colonnes + (colonnes + 1) * MARGE <= conteneur.clientWidth + 2;
+  conteneur.classList.toggle('sans-defilement-horizontal', tient);
+  if (tient) recentrerHorizontalement();
+}
+
+/** Remet la vue au centre (les pages plus étroites que la plus large sont centrées dans la zone). */
+function recentrerHorizontalement() {
+  const cible = Math.max(0, Math.round((conteneur.scrollWidth - conteneur.clientWidth) / 2));
+  if (Math.abs(conteneur.scrollLeft - cible) > 1) conteneur.scrollLeft = cible;
 }
 
 // ---------- Commandes publiques ----------
@@ -344,6 +374,7 @@ function detecterPageCourante() {
   }
   if (meilleure !== etat.pageCourante) {
     etat.pageCourante = meilleure;
+    verrouillerDefilementHorizontal();
     emit('page', meilleure);
   }
 }
