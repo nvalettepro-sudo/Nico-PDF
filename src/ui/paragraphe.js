@@ -10,6 +10,7 @@ import {
   rectsDesPlages, fusionnerParLigne, versPdf, surlignerPlages, reglages,
 } from './outil-surlignage.js';
 import { notifier } from './dialogues.js';
+import { retrancher } from './exclusion.js';
 import { estTactile } from './disposition.js';
 
 const avantParagraphe = new Map(); // référence du surlignage -> rectangles avant l'extension (pour revenir en arrière)
@@ -34,9 +35,10 @@ const plagesDe = (noeuds) => noeuds.map((noeud) => {
 });
 
 /** Rectangles PDF (fusionnés par ligne) d'une liste de nœuds de texte de la page n. */
-function rectsPdf(n, noeuds) {
+function rectsPdf(n, noeuds, refIgnoree = null) {
   const rects = rectsDesPlages(plagesDe(noeuds)).get(n) ?? [];
-  return fusionnerParLigne(rects).map((r) => versPdf(n, r));
+  // Les parties déjà surlignées par un autre surlignage restent à lui
+  return retrancher(n, fusionnerParLigne(rects), refIgnoree).map((r) => versPdf(n, r));
 }
 
 /** Vrai si deux listes de rectangles PDF sont les mêmes (à 1,5 point près). */
@@ -58,7 +60,7 @@ export async function etendreAuParagraphe(a) {
     notifier('Aucun paragraphe de texte à cet endroit.', 'attention');
     return false;
   }
-  const nouveaux = rectsPdf(a.page, paragraphe.noeuds);
+  const nouveaux = rectsPdf(a.page, paragraphe.noeuds, a.ref);
   if (!nouveaux.length) return false;
   if (memeRects(a.rects, nouveaux)) {
     const origine = avantParagraphe.get(a.ref);

@@ -12,11 +12,12 @@ import {
 import { COULEURS, TYPES } from '../pdf/annotations.js';
 import {
   inventaire, annotationSousLePoint, annotationParRef, ajouterAnnotation, modifierUneAnnotation,
-  supprimerUneAnnotation,
+  supprimerUneAnnotation, attendreAnnotation,
 } from '../modifications.js';
 import { placerIcones, icone } from './icones.js';
 import { notifier } from './dialogues.js';
 import { choisirOutil } from './barre-outils.js';
+import { retrancher } from './exclusion.js';
 
 const CLE_REGLAGES = 'nicopdf.surlignage';
 const CLE_CONTINU = 'nicopdf.surlignage-continu';
@@ -454,15 +455,27 @@ export async function surlignerPlages(plages, { type, couleur, choisirApres = tr
     return null;
   }
   let derniere = null;
+  let dejaPris = false;
   for (const [n, rects] of pages) {
-    const pdfRects = fusionnerParLigne(rects).map((r) => versPdf(n, r));
-    if (!pdfRects.length) continue;
+    // Un texte ne peut être surligné qu'une fois : on retire les parties déjà couvertes par un autre surlignage
+    const libres = retrancher(n, fusionnerParLigne(rects), null);
+    if (!libres.length) {
+      dejaPris = true;
+      continue;
+    }
+    const pdfRects = libres.map((r) => versPdf(n, r));
     // eslint-disable-next-line no-await-in-loop
     const ref = await ajouterAnnotation({
       page: n, type, rects: pdfRects, couleur: COULEURS[couleur].rvb,
     }, `${TYPES[type].libelle}${pages.length > 1 ? ` (page ${n})` : ''}.`);
-    if (ref) derniere = ref;
+    if (ref) {
+      derniere = ref;
+      // Le surlignage doit figurer dans l'inventaire avant toute autre création : sinon un enchaînement rapide pourrait le recouvrir
+      // eslint-disable-next-line no-await-in-loop
+      await attendreAnnotation(ref);
+    }
   }
+  if (!derniere && dejaPris) notifier('Ce texte est déjà surligné.', 'attention');
   if (derniere && choisirApres) {
     refAChoisir = derniere;
     if (annotationParRef(derniere)) {

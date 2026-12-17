@@ -9,6 +9,7 @@ import {
   rectsDesPlages, fusionnerParLigne, versPdf, versCss, signalerRedimension,
 } from './outil-surlignage.js';
 import { notifier } from './dialogues.js';
+import { limiterPosition } from './exclusion.js';
 import { estTactile } from './disposition.js';
 
 // Au doigt : le point visé est placé un peu au-dessus du doigt (le pouce cache sinon la lettre visée),
@@ -224,8 +225,10 @@ function deplacer(e) {
     }];
     if (rects[0].d - rects[0].g < 4 || rects[0].b - rects[0].h < 4) return;
   } else {
-    const mobile = positionVisee(e);
-    if (!mobile) return; // entre deux lignes : on garde le dernier aperçu
+    const vise = positionVisee(e);
+    if (!vise) return; // entre deux lignes : on garde le dernier aperçu
+    // Un texte ne peut être que dans un seul surlignage : on s'arrête devant le voisin
+    const mobile = limiterPosition(glisse.fixe, vise, a.page, a.ref);
     const brut = rectsDesPlages([plageEntre(glisse.fixe, mobile)]).get(a.page) ?? [];
     if (!brut.length) return;
     rects = fusionnerParLigne(brut);
@@ -338,8 +341,13 @@ export async function ajusterBout(a, bout, delta) {
   const fin = positionSure(boite.left + dernier.d - 0.35, boite.top + (dernier.h + dernier.b) / 2, a.page);
   visionneuse.classList.remove('redimension');
   if (!debut || !fin) return false; // texte introuvable : rien ne bouge, sans message
-  const cible = deplacerPosition(bout === 'debut' ? debut : fin, delta);
-  if (!cible) return false;
+  const visee = deplacerPosition(bout === 'debut' ? debut : fin, delta);
+  if (!visee) return false;
+  const cible = limiterPosition(bout === 'debut' ? fin : debut, visee, a.page, a.ref);
+  if (cible !== visee) {
+    notifier('Un autre surlignage commence ici : un texte ne peut être surligné qu\'une fois.', 'attention');
+    return false;
+  }
   const brut = rectsDesPlages([bout === 'debut' ? plageEntre(cible, fin) : plageEntre(debut, cible)]).get(a.page) ?? [];
   if (!brut.length) return false; // il doit rester au moins une lettre
   const nouveaux = fusionnerParLigne(brut).map((r) => versPdf(a.page, r));
