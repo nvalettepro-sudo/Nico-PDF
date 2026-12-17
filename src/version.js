@@ -103,13 +103,21 @@ export const FONCTIONS = [
       'Gestes : pincer pour zoomer, double toucher, balayer en mode page simple, toucher pour la lecture plein écran (iPhone)',
       'Bouton ✕ pour quitter un outil (surlignage, retouche) et poignée pour réduire sa palette ; astuce affichée à la première ouverture',
       'Enregistrer via « Partager → Enregistrer dans Fichiers »',
-      'Installable sur l\'écran d\'accueil, fonctionne hors connexion, se met à jour toute seule (bouton de vérification dans ⓘ)',
+      'Installable sur l\'écran d\'accueil, fonctionne hors connexion, se met à jour toute seule ; bouton « Forcer la mise à jour vers ma dernière version » dans ⓘ',
     ],
   },
 ];
 
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
+  {
+    version: '1.7.0',
+    date: '2026-12-17',
+    modifications: [
+      'Fenêtre ⓘ, section « Mise à jour » : un seul bouton, « Forcer la mise à jour vers ma dernière version » (ancien « Réinstaller la copie locale », qui avait fonctionné sur iPhone)',
+      'Retrait du bouton « Rechercher une mise à jour », qui ne détectait pas la nouvelle version sur iPhone ; la recherche automatique à chaque ouverture reste active',
+    ],
+  },
   {
     version: '1.6.7',
     date: '2026-12-10',
@@ -134,16 +142,6 @@ export const HISTORIQUE = [
       'Bouton « Rechercher une mise à jour » dans ⓘ, et « Réinstaller la copie locale » en dernier recours',
       'Mode hors connexion réparé : la copie locale pouvait être inutilisable selon les en-têtes du serveur (constaté en test)',
       'La copie locale est construite depuis Internet, jamais depuis le cache du navigateur',
-    ],
-  },
-  {
-    version: '1.6.4',
-    date: '2026-12-08',
-    modifications: [
-      'iPhone / iPad : le surlignage continu ne se réactive plus tout seul à l\'ouverture d\'un document (la palette s\'ouvrait sans raison et la page ne répondait plus au toucher)',
-      'Palettes d\'outils : bouton ✕ pour revenir à la lecture, et poignée de glissement qui n\'était plus affichée',
-      'Bandeau « Surlignage continu » masqué sur iPhone (il était coupé et cachait la barre du bas) ; consignes adaptées au doigt',
-      'Mode « Double page » retiré sur iPhone (pages illisibles) ; astuce affichée à la première ouverture',
     ],
   },
 ];
