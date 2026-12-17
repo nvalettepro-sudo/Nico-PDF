@@ -115,6 +115,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.11.1',
+    date: '2026-12-17',
+    modifications: [
+      'iPhone / iPad : les boutons ◀ ▶ (début / fin du surlignage) n\'affichent plus à tort le message « Le texte sous ce surlignage n\'est pas accessible » ; la lettre est retrouvée par sa position même quand Safari ne la renvoie pas',
+    ],
+  },
+  {
     version: '1.11.0',
     date: '2026-12-17',
     modifications: [
@@ -136,16 +143,6 @@ export const HISTORIQUE = [
     modifications: [
       'iPhone / iPad : la page ne glisse plus sur le côté (bande noire) pendant la sélection du texte et le surlignage : elle reste dans la largeur de l\'écran',
       'Un PDF qui contient une page paysage ne rend plus les autres pages déplaçables latéralement ; le glissement latéral reste libre quand on zoome ou sur la page large',
-    ],
-  },
-  {
-    version: '1.10.0',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : un seul geste pour surligner. Appui long sur un mot : il est surligné aussitôt, avec la couleur mémorisée, sans palette qui s\'affiche',
-      'Toucher un surlignage : une seule barre (couleurs, commenter, copier, supprimer). Choisir une couleur la garde pour tous les prochains surlignages, même après fermeture de l\'application',
-      'Ajustement plus précis au doigt : le point visé est au-dessus du doigt, la sélection reste sur sa ligne, et des boutons ◀ ▶ déplacent le début ou la fin d\'une lettre',
-      'Menu Outils simplifié : « Lire et surligner » et « Surligner une zone (plan, scan) » ; plus de grande feuille « Surligner et commenter » qui se déplie toute seule',
     ],
   },
 ];
