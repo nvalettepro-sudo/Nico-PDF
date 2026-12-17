@@ -298,10 +298,23 @@ export function initInterfaceTactile() {
   });
 
   // Lecture plein écran : un toucher sur la page masque / affiche les barres (iPhone)
+  // Un toucher qui ouvre ou ferme la barre d'un surlignage ne doit pas, en plus, masquer les barres.
+  let derniereFiche = 0;
+  on('fiche-annotation', () => { derniereFiche = Date.now(); });
+  let choisieAvant = null;
+  on('annotation-choisie', (a) => {
+    if (a || choisieAvant) derniereFiche = Date.now(); // un surlignage vient d'être choisi ou relâché
+    choisieAvant = a;
+  });
   on('toucher-page', () => {
     if (disposition() !== 'compacte') return;
     if (document.querySelector('.feuille.ouverte')) return fermerFeuilles();
+    if (Date.now() - derniereFiche < 800 || document.querySelector('.fiche-annotation:not([hidden])')) return;
+    // Le texte reste exactement où il est : on compense le déplacement du haut de la zone de lecture
+    const zone = document.getElementById('visionneuse');
+    const avant = zone.getBoundingClientRect().top;
     document.body.classList.toggle('immersif');
+    zone.scrollTop += zone.getBoundingClientRect().top - avant;
   });
   // Sur iPhone, on revient au défilement continu si le mode « double page » était actif (rotation, fenêtre redimensionnée)
   const eviterDoublePage = () => {

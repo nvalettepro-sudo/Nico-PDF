@@ -74,11 +74,18 @@ export function initVisionneuse(element) {
   }, { passive: false });
 
   // Recalcule le zoom « ajusté » quand la fenêtre change de taille
+  // Seule une vraie variation utile relance la mise en page : en mode « largeur », une simple
+  // variation de hauteur (barres masquées ou affichées, clavier) ne doit jamais déplacer le texte.
   let attente = null;
+  let derniereTaille = [conteneur.clientWidth, conteneur.clientHeight];
   new ResizeObserver(() => {
     clearTimeout(attente);
     attente = setTimeout(() => {
-      if (etat.pdf && etat.modeZoom !== 'libre') appliquerMiseEnPage();
+      const taille = [conteneur.clientWidth, conteneur.clientHeight];
+      const largeurChange = taille[0] !== derniereTaille[0];
+      const hauteurChange = taille[1] !== derniereTaille[1];
+      derniereTaille = taille;
+      if (etat.pdf && etat.modeZoom !== 'libre' && (largeurChange || (etat.modeZoom === 'page' && hauteurChange))) appliquerMiseEnPage();
       else verrouillerDefilementHorizontal();
     }, 120);
   }).observe(conteneur);
@@ -201,7 +208,8 @@ function lireAncre() {
   const haut = zonePages.offsetTop + div.offsetTop;
   return {
     page: etat.pageCourante,
-    fraction: Math.max(0, (conteneur.scrollTop - haut) / div.offsetHeight),
+    // Peut être négative (fin de la page précédente visible) : la position est alors restaurée à l'identique
+    fraction: (conteneur.scrollTop - haut) / div.offsetHeight,
   };
 }
 
