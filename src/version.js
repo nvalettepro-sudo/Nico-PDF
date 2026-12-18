@@ -116,6 +116,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.13.2',
+    date: '2026-12-18',
+    modifications: [
+      'Correctif : le bouton ¶ n\'écourte plus un ancien surlignage superposé à un autre : il garde son texte et s\'étend au paragraphe',
+    ],
+  },
+  {
     version: '1.13.1',
     date: '2026-12-17',
     modifications: [
@@ -136,13 +143,6 @@ export const HISTORIQUE = [
     date: '2026-12-17',
     modifications: [
       'iPhone / iPad : la barre d\'actions d\'un surlignage ne tremble plus quand on fait défiler la page. Elle s\'efface pendant le défilement et réapparaît à sa nouvelle place dès que la page s\'arrête',
-    ],
-  },
-  {
-    version: '1.12.1',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : « Ouvrir quand même » (quand le document a des modifications non enregistrées) ouvre enfin le sélecteur de fichiers. Le fichier est maintenant choisi d\'abord, puis la confirmation est demandée',
     ],
   },
 ];

@@ -34,6 +34,7 @@ export function retrancher(n, rects, refIgnoree) {
   const autres = autresRects(n, refIgnoree);
   if (!autres.length) return rects;
   let restes = rects;
+  const memeLigne = (r, o) => Math.min(r.b, o.b) - Math.max(r.h, o.h) > 0.5 * Math.min(r.b - r.h, o.b - o.h);
   for (const o of autres) {
     const suivants = [];
     for (const r of restes) {
@@ -48,7 +49,50 @@ export function retrancher(n, rects, refIgnoree) {
     }
     restes = suivants;
   }
-  return restes.filter((r) => r.d - r.g >= 1.5);
+  restes = restes.filter((r) => r.d - r.g >= 1.5);
+  // Ce que le surlignage modifié couvre déjà lui reste acquis, même s'il chevauche un voisin (anciens doublons) :
+  // il ne doit jamais rétrécir quand on l'étend.
+  const propres = refIgnoree == null ? [] : rectsPropres(n, refIgnoree);
+  for (const r of rects) {
+    for (const o of propres) {
+      if (!memeLigne(r, o)) continue;
+      const g = Math.max(r.g, o.g);
+      const d = Math.min(r.d, o.d);
+      if (d - g >= 1.5) restes.push({ ...r, g, d });
+    }
+  }
+  return fusionnerParLigneSimple(restes);
+}
+
+/** Fusionne les morceaux d'une même ligne qui se touchent ou se chevauchent. */
+function fusionnerParLigneSimple(rects) {
+  const triees = [...rects].sort((r1, r2) => ((Math.abs(r1.h - r2.h) > 0.5 * Math.min(r1.b - r1.h, r2.b - r2.h)) ? r1.h - r2.h : r1.g - r2.g));
+  const sortie = [];
+  for (const r of triees) {
+    const dernier = sortie[sortie.length - 1];
+    const memeLigne = dernier && Math.min(dernier.b, r.b) - Math.max(dernier.h, r.h) > 0.5 * Math.min(dernier.b - dernier.h, r.b - r.h);
+    if (memeLigne && r.g <= dernier.d + 1.5) {
+      dernier.d = Math.max(dernier.d, r.d);
+      dernier.h = Math.min(dernier.h, r.h);
+      dernier.b = Math.max(dernier.b, r.b);
+    } else {
+      sortie.push({ ...r });
+    }
+  }
+  return sortie;
+}
+
+/** Rectangles (pixels de la page) du surlignage dont la référence est donnée. */
+function rectsPropres(n, ref) {
+  const vue = viewportPage(n);
+  const a = ref == null ? null : annotationsDeLaPage(n).find((x) => x.ref === ref);
+  if (!vue || !a) return [];
+  return a.rects.map((r) => {
+    const [g, h, d, b] = rectangleVersEcran(vue, r);
+    return {
+      g, h, d, b,
+    };
+  });
 }
 
 /**
@@ -70,13 +114,9 @@ export function limiterPosition(fixe, mobile, n, refIgnoree) {
   const dans = (x, y) => clients.some((r) => x > r.g && x < r.d && y > r.h && y < r.b);
   // Ce que le surlignage couvre déjà lui appartient : seul le texte NOUVEAU qu'il toucherait compte.
   // (Indispensable pour les anciens doublons : un surlignage superposé à un autre doit pouvoir être ajusté.)
-  const vue = viewportPage(n);
-  const propres = (annotationsDeLaPage(n).find((a) => a.ref === refIgnoree)?.rects ?? []).map((r) => {
-    const [g, h, d, b] = rectangleVersEcran(vue, r);
-    return {
-      g: g + boite.left, h: h + boite.top, d: d + boite.left, b: b + boite.top,
-    };
-  });
+  const propres = rectsPropres(n, refIgnoree).map((r) => ({
+    g: r.g + boite.left, h: r.h + boite.top, d: r.d + boite.left, b: r.b + boite.top,
+  }));
   const danslesSiens = (x, y) => propres.some((r) => x > r.g && x < r.d && y > r.h && y < r.b);
   const mesure = document.createRange();
   const caracterePris = (noeud, i) => {
