@@ -53,6 +53,7 @@ export const FONCTIONS = [
       'Surlignage continu : chaque sélection est surlignée aussitôt (case de la mini-barre ou outil Surligner ; Échap pour arrêter)',
       'Alt + sélection (mode Texte) : surlignage immédiat',
       'iPhone / iPad : toucher un surlignage affiche une seule barre : couleurs, commenter, copier, supprimer, et ◀ ▶ pour déplacer le début ou la fin d\'une lettre ; la couleur choisie devient celle des prochains surlignages (conservée) ; la barre se retire dès qu\'on tire une poignée, et un toucher sur le texte la rouvre',
+      'iPhone / iPad : bouton « Modifier le texte » dans la barre d\'actions d\'un surlignage : ouvre la retouche du texte surligné (masqué sur les PDF protégés)',
       'iPhone / iPad : surligner un paragraphe entier : bouton ¶ de la barre d\'actions d\'un surlignage (un second appui revient en arrière), ou appui prolongé (environ 1,2 s) sur le texte ; le paragraphe est deviné d\'après l\'interligne, la taille du texte, les puces, les retraits et les colonnes, et ne traverse jamais deux pages',
       'iPhone / iPad : les poignées visent au-dessus du doigt et restent sur leur ligne tant que le doigt n\'en sort pas nettement',
       'Poignées pour ajuster le début et la fin d\'un surlignage, ou les coins d\'une zone (zones de toucher de 44 px sur iPhone / iPad, même pour un seul caractère) ; l\'ajustement ne fait plus clignoter la page',
@@ -116,6 +117,13 @@ export const FONCTIONS = [
 /** Les 4 dernières versions, de la plus récente à la plus ancienne. */
 export const HISTORIQUE = [
   {
+    version: '1.14.0',
+    date: '2026-12-27',
+    modifications: [
+      'iPhone / iPad : nouveau bouton « Modifier le texte » (crayon) dans la barre d\'actions d\'un surlignage. Il ouvre la retouche sur le texte surligné, avec son contenu, sa police d\'origine et ses couleurs ; le surlignage reste en place',
+    ],
+  },
+  {
     version: '1.13.2',
     date: '2026-12-18',
     modifications: [
@@ -136,13 +144,6 @@ export const HISTORIQUE = [
       'Un texte ne peut plus être surligné deux fois : plus de recouvrement ni de doublons. Une poignée ou une flèche ◀ ▶ s\'arrête devant le surlignage voisin (avec un message), et un nouveau surlignage (sélection, paragraphe) laisse de côté les parties déjà surlignées',
       'Sélectionner un texte entièrement déjà surligné n\'ajoute rien et affiche « Ce texte est déjà surligné »',
       'Un enchaînement rapide de surlignages ne peut plus en créer deux au même endroit',
-    ],
-  },
-  {
-    version: '1.12.2',
-    date: '2026-12-17',
-    modifications: [
-      'iPhone / iPad : la barre d\'actions d\'un surlignage ne tremble plus quand on fait défiler la page. Elle s\'efface pendant le défilement et réapparaît à sa nouvelle place dès que la page s\'arrête',
     ],
   },
 ];

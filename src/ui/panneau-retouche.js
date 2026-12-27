@@ -258,6 +258,28 @@ function effacerSurvol() {
   survol = null;
 }
 
+/**
+ * Ouvre la retouche du texte qui se trouve au point (px, py) de la page n (coordonnées PDF) :
+ * utilisé par la barre d'actions d'un surlignage (« Modifier le texte »).
+ * @returns {Promise<boolean>} faux s'il n'y a pas de texte modifiable à cet endroit
+ */
+export async function retoucherAuPoint(n, px, py) {
+  const retouche = await retoucheSousLePoint(n, px, py);
+  if (retouche) {
+    effacerSurvol();
+    await reprendreRetouche(retouche);
+    return true;
+  }
+  const segment = segmentSousLePoint(await segmentsPage(n), px, py);
+  if (!segment) {
+    notifier('Aucun texte modifiable sous ce surlignage.', 'attention');
+    return false;
+  }
+  effacerSurvol();
+  await commencerRetouche(n, segment);
+  return true;
+}
+
 async function surClic(e) {
   if (etat.outil !== 'retouche') return;
   const pos = positionDansPage(e);

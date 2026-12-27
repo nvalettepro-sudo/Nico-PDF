@@ -16,6 +16,8 @@ import { ajusterBout } from './poignees.js';
 import { etendreAuParagraphe } from './paragraphe.js';
 import { commenter } from './palette-modifications.js';
 import { icone } from './icones.js';
+import { choisirOutil } from './barre-outils.js';
+import { retoucherAuPoint } from './panneau-retouche.js';
 import { notifier } from './dialogues.js';
 
 let barre = null;
@@ -308,6 +310,7 @@ function construireFiche() {
     </div>
     <button type="button" class="btn-icone petit" data-action="commenter" title="Commenter">${icone('bulle')}</button>
     ${annotationFiche.zone ? '' : `<button type="button" class="btn-icone petit" data-action="copier" title="Copier le texte">${icone('copier')}</button>`}
+    ${annotationFiche.zone || etat.lectureSeule ? '' : `<button type="button" class="btn-icone petit" data-action="modifier-texte" title="Modifier le texte" aria-label="Modifier le texte">${icone('retouche')}</button>`}
     ${annotationFiche.zone ? '' : '<button type="button" class="btn-icone petit" data-action="paragraphe" title="Étendre au paragraphe (un second appui revient en arrière)" aria-label="Étendre au paragraphe">¶</button>'}
     <button type="button" class="btn-icone petit" data-action="supprimer" title="Supprimer (récupérable dans la corbeille)">${icone('corbeille')}</button>
     <button type="button" class="btn-icone petit" data-action="fermer" title="Fermer" aria-label="Fermer">${icone('fermer')}</button>
@@ -337,6 +340,13 @@ async function surClicFiche(e) {
     await copierTexte(a.extrait);
   } else if (cible.dataset.action === 'paragraphe') {
     await etendreAuParagraphe(a);
+  } else if (cible.dataset.action === 'modifier-texte') {
+    // Ouvre la retouche du texte surligné (le texte est modifié à la place, le surlignage reste)
+    const [x1, y1, x2, y2] = a.rects[0];
+    cacherFiche();
+    choisir(null);
+    choisirOutil('retouche');
+    await retoucherAuPoint(a.page, (x1 + x2) / 2, (y1 + y2) / 2);
   } else if (cible.dataset.action === 'commenter') {
     await commenter(a);
   } else if (cible.dataset.action === 'supprimer') {
