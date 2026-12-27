@@ -79,6 +79,7 @@
 - [ ] Barre d'actions ouverte, **faire défiler la page** : la barre s'efface pendant le défilement (aucun tremblement) et réapparaît à sa place quand la page s'arrête.
 - [ ] **Pas de recouvrement** : surligner un mot, puis en surligner un autre juste avant et tirer sa poignée de fin vers le premier : elle s'arrête devant lui. Essayer ▶ au bord : message « Un autre surlignage commence ici ». Re-sélectionner un texte déjà surligné : « Ce texte est déjà surligné ».
 - [ ] **Anciens surlignages superposés** (créés avant la 1.13) : leurs poignées bougent ; le bouton ¶ les étend sans les raccourcir ; ils s'arrêtent seulement devant le texte d'un autre surlignage.
+- [ ] Toucher un surlignage puis le **crayon (Modifier le texte)** : la retouche s'ouvre avec le texte surligné, sa police et ses couleurs ; corriger puis **Appliquer** : le texte change, le surlignage reste.
 - [ ] **Outils → Surligner une zone** : tracer un rectangle sur un plan ou un scan ; la barre d'actions s'affiche ensuite.
 - [ ] **Appui long sur du texte déjà surligné** : aucune nouvelle portion n'est surlignée ; tout le surlignage est sélectionné (poignées) et une barre propose couleur, commentaire, suppression, sans cacher le texte.
 - [ ] Toucher un surlignage : même barre. Changer la couleur : tout le surlignage change. Toucher ailleurs : la barre disparaît.
